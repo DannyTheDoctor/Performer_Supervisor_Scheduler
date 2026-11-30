@@ -78,7 +78,7 @@
       <div class="flex flex-wrap items-center gap-2">
         <div class="flex items-center gap-1 rounded-lg border border-slate-200 bg-slate-50 px-1.5 py-1 text-sm">
           <button type="button" id="btn-prev-month" aria-label="上一個月" title="上一個月"
-            class="flex h-7 w-7 items-center justify-center rounded-md text-slate-500 transition hover:bg-white hover:text-slate-900 hover:shadow-xs">
+            class="flex h-7 w-7 items-center justify-center rounded-md text-slate-500 transition hover:bg-white hover:text-slate-900 hover:shadow-sm">
             <i data-lucide="chevron-left" class="h-4 w-4"></i>
           </button>
           <div class="flex items-center gap-1 px-1">
@@ -90,14 +90,14 @@
             </select>
           </div>
           <button type="button" id="btn-next-month" aria-label="下一個月" title="下一個月"
-            class="flex h-7 w-7 items-center justify-center rounded-md text-slate-500 transition hover:bg-white hover:text-slate-900 hover:shadow-xs">
+            class="flex h-7 w-7 items-center justify-center rounded-md text-slate-500 transition hover:bg-white hover:text-slate-900 hover:shadow-sm">
             <i data-lucide="chevron-right" class="h-4 w-4"></i>
           </button>
         </div>
         <div id="header-month-summary" class="hidden rounded-lg border border-slate-200 bg-slate-100 px-3 py-1.5 text-xs font-medium text-slate-700 md:flex md:items-center md:gap-1.5">
         </div>
         <input id="backup-file-input" type="file" accept=".json,.csv,application/json,text/csv" class="hidden" />
-        <div class="inline-flex overflow-hidden rounded-lg border border-slate-200 bg-white divide-x divide-slate-200 shadow-2xs" role="group" aria-label="專案備份與還原">
+        <div class="inline-flex overflow-hidden rounded-lg border border-slate-200 bg-white divide-x divide-slate-200 shadow-sm" role="group" aria-label="專案備份與還原">
           <button type="button" id="btn-export-backup" title="匯出完整專案備份檔（JSON），含名單、禁排日與本月排班結果"
             class="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-50">
             <i data-lucide="save" class="h-3.5 w-3.5 text-slate-500"></i>
@@ -155,7 +155,7 @@
         </div>
         <div class="flex flex-wrap items-center gap-2">
           <input id="official-cal-file-input" type="file" accept=".csv,.json,text/csv,application/json" class="hidden" />
-          <div class="inline-flex overflow-hidden rounded-lg border border-slate-200 bg-white divide-x divide-slate-200 shadow-2xs" role="group" aria-label="日曆工具">
+          <div class="inline-flex overflow-hidden rounded-lg border border-slate-200 bg-white divide-x divide-slate-200 shadow-sm" role="group" aria-label="日曆工具">
             <button type="button" id="btn-import-official-cal"
               class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-50">
               <i data-lucide="upload" class="h-3.5 w-3.5 text-slate-500"></i>
@@ -395,7 +395,7 @@
         </div>
         <div class="flex flex-wrap items-center gap-2.5">
           <button type="button" id="btn-reroll-schedule"
-            class="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 shadow-2xs transition hover:bg-slate-50">
+            class="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 shadow-sm transition hover:bg-slate-50">
             <i data-lucide="shuffle" class="h-3.5 w-3.5 text-slate-500"></i>
             重新排班
           </button>
@@ -403,7 +403,7 @@
           <div class="hidden h-5 w-px bg-slate-200 sm:block" aria-hidden="true"></div>
 
           <!-- Unified Output / Export Action Group -->
-          <div class="inline-flex flex-wrap overflow-hidden rounded-lg border border-slate-200 bg-white divide-x divide-slate-200 shadow-2xs" role="group" aria-label="輸出與匯出工具">
+          <div class="inline-flex flex-wrap overflow-hidden rounded-lg border border-slate-200 bg-white divide-x divide-slate-200 shadow-sm" role="group" aria-label="輸出與匯出工具">
             <button type="button" id="btn-copy-tsv"
               class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-50">
               <i data-lucide="copy" class="h-3.5 w-3.5 text-slate-500"></i>
@@ -607,7 +607,7 @@
   </main>
 
   <!-- Modal: Unavailable Dates Picker -->
-  <div id="unavailable-modal" class="no-print fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 p-4 backdrop-blur-xs">
+  <div id="unavailable-modal" role="dialog" aria-modal="true" aria-labelledby="modal-person-title" class="no-print fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 p-4 backdrop-blur-sm">
     <div class="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-5 shadow-xl">
       <div class="flex items-start justify-between gap-2">
         <div>
@@ -653,7 +653,7 @@
   </div>
 
   <!-- Modal: Confirm Clear Roster -->
-  <div id="confirm-modal" class="no-print fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 p-4">
+  <div id="confirm-modal" role="dialog" aria-modal="true" aria-labelledby="confirm-modal-title" class="no-print fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 p-4 backdrop-blur-sm">
     <div class="w-full max-w-sm rounded-2xl border border-slate-200 bg-white p-5 shadow-xl">
       <h3 id="confirm-modal-title" class="text-base font-bold text-slate-900">確認操作</h3>
       <p id="confirm-modal-desc" class="mt-1.5 text-sm text-slate-600"></p>
@@ -780,7 +780,8 @@
             name,
             active: true,
             quota: base + (idx < rem ? 1 : 0),
-            unavailable: []
+            unavailable: [],
+            pinned: []
           }));
         }
 
@@ -824,28 +825,165 @@
         return `${state.year}-${pad2(state.month)}`;
       }
 
+      const ISO_DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
+      const SAFE_ID_RE = /^[a-zA-Z0-9_-]{1,64}$/;
+      const VALID_TABS = new Set(['calendar', 'rosters', 'generate', 'result']);
+
+      function sanitizeDateArray(arr) {
+        if (!Array.isArray(arr)) return [];
+        const set = new Set();
+        for (const item of arr) {
+          if (typeof item === 'string' && ISO_DATE_RE.test(item)) {
+            set.add(item);
+          }
+        }
+        return Array.from(set).sort();
+      }
+
+      function sanitizeDayOverrides(raw) {
+        const out = {};
+        if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return out;
+        for (const [k, v] of Object.entries(raw)) {
+          if (ISO_DATE_RE.test(k) && (v === 'weekday' || v === 'holiday')) {
+            out[k] = v;
+          }
+        }
+        return out;
+      }
+
+      function sanitizeImportedCalendars(raw) {
+        const out = {};
+        if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return out;
+        for (const [yk, val] of Object.entries(raw)) {
+          if (!/^\d{4}$/.test(yk) || !val || typeof val !== 'object') continue;
+          const holidays = {};
+          const makeups = {};
+          if (val.holidays && typeof val.holidays === 'object') {
+            for (const [dk, dv] of Object.entries(val.holidays)) {
+              if (ISO_DATE_RE.test(dk) && typeof dv === 'string') {
+                holidays[dk] = dv.slice(0, 80);
+              }
+            }
+          }
+          if (val.makeups && typeof val.makeups === 'object') {
+            for (const [dk, dv] of Object.entries(val.makeups)) {
+              if (ISO_DATE_RE.test(dk) && typeof dv === 'string') {
+                makeups[dk] = dv.slice(0, 80);
+              }
+            }
+          }
+          out[yk] = {
+            holidays,
+            makeups,
+            sourceName: typeof val.sourceName === 'string' ? val.sourceName.slice(0, 120) : ''
+          };
+        }
+        return out;
+      }
+
+      function sanitizeOptions(raw) {
+        const src = raw && typeof raw === 'object' ? raw : {};
+        return {
+          avoidConsecutive: typeof src.avoidConsecutive === 'boolean' ? src.avoidConsecutive : true,
+          forbidCrossWeekend: typeof src.forbidCrossWeekend === 'boolean' ? src.forbidCrossWeekend : true,
+          forbidSameDayDualRole: typeof src.forbidSameDayDualRole === 'boolean' ? src.forbidSameDayDualRole : true,
+          showHolidaysInResult: typeof src.showHolidaysInResult === 'boolean' ? src.showHolidaysInResult : false,
+          resultViewMode: src.resultViewMode === 'table' ? 'table' : 'calendar'
+        };
+      }
+
+      function sanitizeRostersAndSchedule(rawRosters, rawSchedule) {
+        const idRemap = { performer: new Map(), supervisor: new Map() };
+        const cleanRosters = { performer: [], supervisor: [] };
+
+        for (const role of ['performer', 'supervisor']) {
+          const list = Array.isArray(rawRosters?.[role]) ? rawRosters[role] : [];
+          const usedIds = new Set();
+          for (const item of list) {
+            if (!item || typeof item !== 'object') continue;
+            const name = typeof item.name === 'string' ? item.name.trim().slice(0, 80) : '';
+            if (!name) continue;
+            const rawId = typeof item.id === 'string' ? item.id : '';
+            let safeId = (SAFE_ID_RE.test(rawId) && !usedIds.has(rawId)) ? rawId : uid();
+            while (usedIds.has(safeId)) safeId = uid();
+            usedIds.add(safeId);
+            if (rawId) idRemap[role].set(rawId, safeId);
+
+            const quotaNum = parseInt(item.quota, 10);
+            const quota = Number.isFinite(quotaNum) ? Math.max(0, Math.min(31, quotaNum)) : 0;
+            const pinned = sanitizeDateArray(item.pinned);
+            const pinnedSet = new Set(pinned);
+            const unavailable = sanitizeDateArray(item.unavailable).filter(ds => !pinnedSet.has(ds));
+
+            cleanRosters[role].push({
+              id: safeId,
+              name,
+              active: item.active !== false,
+              quota,
+              unavailable,
+              pinned
+            });
+          }
+        }
+
+        let cleanSchedule = null;
+        if (rawSchedule && typeof rawSchedule === 'object' && !Array.isArray(rawSchedule)) {
+          const sched = {};
+          const validPerfIds = new Set(cleanRosters.performer.map(p => p.id));
+          const validSupIds = new Set(cleanRosters.supervisor.map(p => p.id));
+          for (const [dateStr, entry] of Object.entries(rawSchedule)) {
+            if (!ISO_DATE_RE.test(dateStr) || !entry || typeof entry !== 'object') continue;
+            const rawPid = typeof entry.performerId === 'string' ? entry.performerId : '';
+            const rawSid = typeof entry.supervisorId === 'string' ? entry.supervisorId : '';
+            const mappedPid = idRemap.performer.get(rawPid) || rawPid;
+            const mappedSid = idRemap.supervisor.get(rawSid) || rawSid;
+            sched[dateStr] = {
+              performerId: validPerfIds.has(mappedPid) ? mappedPid : '',
+              supervisorId: validSupIds.has(mappedSid) ? mappedSid : ''
+            };
+          }
+          if (Object.keys(sched).length > 0) {
+            cleanSchedule = sched;
+          }
+        }
+
+        return { rosters: cleanRosters, schedule: cleanSchedule };
+      }
+
       function loadState() {
         const nextYM = getDefaultNextMonth();
-        const nextMonthKey = `${nextYM.year}-${pad2(nextYM.month)}`;
         try {
           const raw = localStorage.getItem(STORAGE_KEY);
           if (raw) {
             const parsed = JSON.parse(raw);
             if (parsed && parsed.rosters && Array.isArray(parsed.rosters.performer) && Array.isArray(parsed.rosters.supervisor)) {
-              const keepSchedule = parsed.schedule && parsed.scheduleMonthKey === nextMonthKey;
+              const savedYear = parseInt(parsed.year, 10);
+              const savedMonth = parseInt(parsed.month, 10);
+              const hasValidYM = Number.isInteger(savedYear) && savedYear >= 2000 && savedYear <= 2100 &&
+                Number.isInteger(savedMonth) && savedMonth >= 1 && savedMonth <= 12;
+              const targetYear = hasValidYM ? savedYear : nextYM.year;
+              const targetMonth = hasValidYM ? savedMonth : nextYM.month;
+              const targetMonthKey = `${targetYear}-${pad2(targetMonth)}`;
+
+              const sanitized = sanitizeRostersAndSchedule(parsed.rosters, parsed.schedule);
+              const keepSchedule = Boolean(
+                sanitized.schedule &&
+                (!parsed.scheduleMonthKey || parsed.scheduleMonthKey === targetMonthKey)
+              );
+              const savedTab = VALID_TABS.has(parsed.activeTab) ? parsed.activeTab : 'calendar';
+
               state = {
                 ...state,
-                rosters: parsed.rosters,
-                dayOverrides: parsed.dayOverrides && typeof parsed.dayOverrides === 'object' ? parsed.dayOverrides : {},
-                importedCalendars: parsed.importedCalendars && typeof parsed.importedCalendars === 'object' ? parsed.importedCalendars : {},
-                options: { ...state.options, ...(parsed.options || {}) },
-                // Always force jump to next month relative to current system date
-                year: nextYM.year,
-                month: nextYM.month,
-                activeTab: 'calendar',
+                rosters: sanitized.rosters,
+                dayOverrides: sanitizeDayOverrides(parsed.dayOverrides),
+                importedCalendars: sanitizeImportedCalendars(parsed.importedCalendars),
+                options: sanitizeOptions(parsed.options),
+                year: targetYear,
+                month: targetMonth,
+                activeTab: (savedTab === 'result' && !keepSchedule) ? 'calendar' : savedTab,
                 activeRole: parsed.activeRole === 'supervisor' ? 'supervisor' : 'performer',
-                scheduleMonthKey: keepSchedule ? parsed.scheduleMonthKey : null,
-                schedule: keepSchedule ? parsed.schedule : null
+                scheduleMonthKey: keepSchedule ? targetMonthKey : null,
+                schedule: keepSchedule ? sanitized.schedule : null
               };
               return;
             }
@@ -1439,8 +1577,31 @@
         };
       }
 
+      function isBlockedByNameMap(map, dateStr, name) {
+        if (!map) return false;
+        const entry = map[dateStr];
+        if (!entry) return false;
+        if (typeof entry === 'string') return entry === name;
+        if (entry instanceof Set) return entry.has(name);
+        return false;
+      }
+
       function solveSingleRole(workdays, people, avoidConsecutive, forbidCrossWeekend, blockedByDayNameMap) {
         const W = workdays.length;
+        const workdayIdxByDate = new Map(workdays.map((wd, i) => [wd.dateStr, i]));
+
+        // Validate pinned days for active people with 0 quota so solver matches live verification
+        for (const person of people) {
+          if (!person.active || person.quota > 0) continue;
+          const zeroQuotaPins = (person.pinned || []).filter(ds => workdayIdxByDate.has(ds));
+          if (zeroQuotaPins.length > 0) {
+            return {
+              ok: false,
+              error: `「${person.name}」指定必排 ${zeroQuotaPins.length} 天，超過本月分配班數（${person.quota} 班）。`
+            };
+          }
+        }
+
         const activePeople = people.filter(p => p.active && p.quota > 0);
         const totalQuota = activePeople.reduce((s, p) => s + p.quota, 0);
 
@@ -1458,7 +1619,6 @@
         }
 
         const P = activePeople.length;
-        const workdayIdxByDate = new Map(workdays.map((wd, i) => [wd.dateStr, i]));
 
         // Precompute whether workday index d-1 and d are consecutive
         const consecWithPrev = workdays.map((wd, idx) => {
@@ -1478,7 +1638,7 @@
             if (unavailSet.has(ds)) {
               return { ok: false, error: `「${person.name}」的 ${workdays[dIdx].month}/${workdays[dIdx].day} 同時設為禁排日與指定必排日。` };
             }
-            if (blockedByDayNameMap && blockedByDayNameMap[ds] === person.name) {
+            if (isBlockedByNameMap(blockedByDayNameMap, ds, person.name)) {
               return { ok: false, error: `「${person.name}」在 ${workdays[dIdx].month}/${workdays[dIdx].day} 被指定必排，但與同日兼任限制衝突。` };
             }
             if (pinnedByDay[dIdx] !== -1 && pinnedByDay[dIdx] !== p) {
@@ -1503,13 +1663,21 @@
           }
         }
 
+        // Precompute suffix count of remaining pinned days per person for exact quota reservation
+        const pinnedSuffix = Array.from({ length: P }, () => new Array(W + 1).fill(0));
+        for (let d = W - 1; d >= 0; d--) {
+          for (let p = 0; p < P; p++) {
+            pinnedSuffix[p][d] = pinnedSuffix[p][d + 1] + (pinnedByDay[d] === p ? 1 : 0);
+          }
+        }
+
         // Precompute allowed[p][d], locking pinned days exclusively to the pinned person & blocking adjacent days if avoidConsecutive
         const allowed = activePeople.map((person, pIdx) => {
           const unavailSet = new Set(person.unavailable || []);
           return workdays.map((wd, dIdx) => {
             if (pinnedByDay[dIdx] !== -1 && pinnedByDay[dIdx] !== pIdx) return false;
             if (unavailSet.has(wd.dateStr)) return false;
-            if (blockedByDayNameMap && blockedByDayNameMap[wd.dateStr] === person.name) {
+            if (isBlockedByNameMap(blockedByDayNameMap, wd.dateStr, person.name)) {
               return false;
             }
             if (avoidConsecutive && pinnedByDay[dIdx] !== pIdx) {
@@ -1566,7 +1734,7 @@
           return { ok: false, error: flowDiag.error };
         }
 
-        // Backtracking with forward checking & randomized urgency tie-breaking
+        // Backtracking with forward checking, pinned-quota reservation & randomized urgency tie-breaking
         const MAX_RESTARTS = 4;
         const NODE_LIMIT = 120000;
 
@@ -1589,10 +1757,21 @@
               if (!allowed[p][d]) continue;
               if (prevConsec && prevPerson === p) continue;
 
-              // Compute urgency: ratio of remaining quota to remaining capacity
+              // Reserve quota for future pinned days so a person never runs out before their pinned day
+              const futurePinned = pinnedSuffix[p][d + 1];
+              if (pinnedByDay[d] !== p && rem[p] <= futurePinned) continue;
+
+              // Compute urgency: ratio of remaining unpinned quota to remaining unpinned capacity
               const cap = maxPickable(p, d, prevPerson === p ? d - 1 : -1);
               if (cap < rem[p]) continue;
-              const urgency = rem[p] / cap;
+              let urgency;
+              if (pinnedByDay[d] === p) {
+                urgency = 1;
+              } else {
+                const freeRem = rem[p] - futurePinned;
+                const freeCap = Math.max(1, cap - futurePinned);
+                urgency = freeRem / freeCap;
+              }
               candidates.push({
                 p,
                 urgency,
@@ -1613,9 +1792,13 @@
               assigned[d] = p;
               rem[p] -= 1;
 
-              // Forward checking: verify every person with remaining quota still has enough non-adjacent slots
+              // Forward checking: verify every person has enough quota for future pinned days and enough non-adjacent slots
               let feasible = true;
               for (let q = 0; q < P; q++) {
+                if (rem[q] < pinnedSuffix[q][d + 1]) {
+                  feasible = false;
+                  break;
+                }
                 if (rem[q] <= 0) continue;
                 const lastPicked = q === p ? d : -1;
                 const capAfter = maxPickable(q, d + 1, lastPicked);
@@ -1623,6 +1806,24 @@
                   feasible = false;
                   break;
                 }
+              }
+
+              // Fast 1-day lookahead: verify day d + 1 still has at least one eligible candidate
+              if (feasible && d + 1 < W) {
+                const nextConsec = consecWithPrev[d + 1];
+                const nextPinned = pinnedByDay[d + 1];
+                let nextHasCand = false;
+                if (nextPinned !== -1) {
+                  nextHasCand = rem[nextPinned] > 0 && allowed[nextPinned][d + 1] && !(nextConsec && nextPinned === p);
+                } else {
+                  for (let q = 0; q < P; q++) {
+                    if (rem[q] > pinnedSuffix[q][d + 2] && allowed[q][d + 1] && !(nextConsec && q === p)) {
+                      nextHasCand = true;
+                      break;
+                    }
+                  }
+                }
+                if (!nextHasCand) feasible = false;
               }
 
               if (feasible && backtrack(d + 1)) {
@@ -1657,46 +1858,148 @@
 
       function runFullSchedule() {
         const workdays = getWorkdays();
-        const perfRes = solveSingleRole(
-          workdays,
-          state.rosters.performer,
-          state.options.avoidConsecutive,
-          state.options.forbidCrossWeekend,
-          null
-        );
-        if (!perfRes.ok) {
-          return { ok: false, role: 'Performer', ...perfRes };
+        const avoidConsec = state.options.avoidConsecutive;
+        const forbidCross = state.options.forbidCrossWeekend;
+        const forbidDual = state.options.forbidSameDayDualRole;
+
+        if (!forbidDual) {
+          const perfRes = solveSingleRole(workdays, state.rosters.performer, avoidConsec, forbidCross, null);
+          if (!perfRes.ok) {
+            return { ok: false, role: 'Performer', ...perfRes };
+          }
+          const supRes = solveSingleRole(workdays, state.rosters.supervisor, avoidConsec, forbidCross, null);
+          if (!supRes.ok) {
+            return { ok: false, role: 'Supervisor', ...supRes };
+          }
+          const schedule = {};
+          for (const wd of workdays) {
+            schedule[wd.dateStr] = {
+              performerId: perfRes.mapping[wd.dateStr],
+              supervisorId: supRes.mapping[wd.dateStr]
+            };
+          }
+          return { ok: true, schedule };
         }
 
-        // Optional dual-role same-day prevention
-        let blockedByDayName = null;
-        if (state.options.forbidSameDayDualRole) {
-          const perfById = Object.fromEntries(state.rosters.performer.map(p => [p.id, p.name]));
-          blockedByDayName = {};
-          for (const wd of workdays) {
-            blockedByDayName[wd.dateStr] = perfById[perfRes.mapping[wd.dateStr]];
+        const workdaySet = new Set(workdays.map(w => w.dateStr));
+        const perfById = Object.fromEntries(state.rosters.performer.map(p => [p.id, p.name]));
+        const supById = Object.fromEntries(state.rosters.supervisor.map(p => [p.id, p.name]));
+        const activePerfNames = new Set(state.rosters.performer.filter(p => p.active && p.quota > 0).map(p => p.name));
+        const activeSupNames = new Set(state.rosters.supervisor.filter(s => s.active && s.quota > 0).map(s => s.name));
+        const hasDualRoleOverlap = Array.from(activeSupNames).some(name => activePerfNames.has(name));
+
+        // Pre-collect hard pinned dates for shared dual-role members so the first role respects the other role's pins
+        const perfPinnedByDate = {};
+        const supPinnedByDate = {};
+        for (const p of state.rosters.performer) {
+          if (!p.active || p.quota <= 0 || !activeSupNames.has(p.name)) continue;
+          for (const ds of (p.pinned || [])) {
+            if (workdaySet.has(ds)) {
+              if (!perfPinnedByDate[ds]) perfPinnedByDate[ds] = new Set();
+              perfPinnedByDate[ds].add(p.name);
+            }
+          }
+        }
+        for (const s of state.rosters.supervisor) {
+          if (!s.active || s.quota <= 0 || !activePerfNames.has(s.name)) continue;
+          for (const ds of (s.pinned || [])) {
+            if (!workdaySet.has(ds)) continue;
+            if (perfPinnedByDate[ds] && perfPinnedByDate[ds].has(s.name)) {
+              const wd = workdays.find(w => w.dateStr === ds);
+              return {
+                ok: false,
+                role: '雙角色排班',
+                error: `「${s.name}」在 ${wd.month}/${wd.day} 同時被指定必排 Performer 與 Supervisor，與「避免同日兼任」規則衝突。`
+              };
+            }
+            if (!supPinnedByDate[ds]) supPinnedByDate[ds] = new Set();
+            supPinnedByDate[ds].add(s.name);
           }
         }
 
-        const supRes = solveSingleRole(
-          workdays,
-          state.rosters.supervisor,
-          state.options.avoidConsecutive,
-          state.options.forbidCrossWeekend,
-          blockedByDayName
-        );
-        if (!supRes.ok) {
-          return { ok: false, role: 'Supervisor', ...supRes };
+        const maxAttempts = hasDualRoleOverlap ? 8 : 1;
+        let lastFail = null;
+
+        // Pass 1: Solve Performer (respecting Supervisor's hard pins), then Supervisor
+        for (let attempt = 0; attempt < maxAttempts; attempt++) {
+          const perfRes = solveSingleRole(
+            workdays,
+            state.rosters.performer,
+            avoidConsec,
+            forbidCross,
+            supPinnedByDate
+          );
+          if (!perfRes.ok) {
+            lastFail = { ok: false, role: 'Performer', ...perfRes };
+            break;
+          }
+
+          const blockedForSup = {};
+          for (const wd of workdays) {
+            blockedForSup[wd.dateStr] = perfById[perfRes.mapping[wd.dateStr]];
+          }
+
+          const supRes = solveSingleRole(
+            workdays,
+            state.rosters.supervisor,
+            avoidConsec,
+            forbidCross,
+            blockedForSup
+          );
+          if (supRes.ok) {
+            const schedule = {};
+            for (const wd of workdays) {
+              schedule[wd.dateStr] = {
+                performerId: perfRes.mapping[wd.dateStr],
+                supervisorId: supRes.mapping[wd.dateStr]
+              };
+            }
+            return { ok: true, schedule };
+          }
+          lastFail = { ok: false, role: 'Supervisor', ...supRes };
         }
 
-        const schedule = {};
-        for (const wd of workdays) {
-          schedule[wd.dateStr] = {
-            performerId: perfRes.mapping[wd.dateStr],
-            supervisorId: supRes.mapping[wd.dateStr]
-          };
+        // Pass 2 (Fallback when dual-role overlap exists): Solve Supervisor first, then Performer
+        if (hasDualRoleOverlap) {
+          for (let attempt = 0; attempt < maxAttempts; attempt++) {
+            const supRes = solveSingleRole(
+              workdays,
+              state.rosters.supervisor,
+              avoidConsec,
+              forbidCross,
+              perfPinnedByDate
+            );
+            if (!supRes.ok) {
+              break;
+            }
+
+            const blockedForPerf = {};
+            for (const wd of workdays) {
+              blockedForPerf[wd.dateStr] = supById[supRes.mapping[wd.dateStr]];
+            }
+
+            const perfRes = solveSingleRole(
+              workdays,
+              state.rosters.performer,
+              avoidConsec,
+              forbidCross,
+              blockedForPerf
+            );
+            if (perfRes.ok) {
+              const schedule = {};
+              for (const wd of workdays) {
+                schedule[wd.dateStr] = {
+                  performerId: perfRes.mapping[wd.dateStr],
+                  supervisorId: supRes.mapping[wd.dateStr]
+                };
+              }
+              return { ok: true, schedule };
+            }
+            lastFail = { ok: false, role: 'Performer', ...perfRes };
+          }
         }
-        return { ok: true, schedule };
+
+        return lastFail || { ok: false, role: '排班', error: '無法產生合法排班表，請調整條件後重試。' };
       }
 
       // =========================================================================
@@ -1832,7 +2135,8 @@
           .replace(/&/g, '&amp;')
           .replace(/</g, '&lt;')
           .replace(/>/g, '&gt;')
-          .replace(/"/g, '&quot;');
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
       }
 
       // =========================================================================
@@ -2042,22 +2346,25 @@
           const availDays = Math.max(0, target - monthUnavail.length);
           const overCapacity = person.active && (person.quota > availDays || monthPinned.length > person.quota);
 
+          const safeId = escapeHtml(person.id);
           const pinnedChips = monthPinned.map(ds => {
             const dayNum = parseInt(ds.slice(-2), 10);
+            const safeDs = escapeHtml(ds);
             return `
               <span class="inline-flex items-center gap-1 rounded-md border border-[#1d2945]/25 bg-[#1d2945]/10 px-2 py-0.5 text-xs font-semibold text-[#1d2945]">
                 ★ ${state.month}/${dayNum}
-                <button type="button" data-remove-pinned="${person.id}|${ds}" aria-label="移除指定日 ${ds}" class="text-[#1d2945]/60 hover:text-[#1d2945]">&times;</button>
+                <button type="button" data-remove-pinned="${safeId}|${safeDs}" aria-label="移除指定日 ${safeDs}" class="text-[#1d2945]/60 hover:text-[#1d2945]">&times;</button>
               </span>
             `;
           }).join('');
 
           const unavailChips = monthUnavail.map(ds => {
             const dayNum = parseInt(ds.slice(-2), 10);
+            const safeDs = escapeHtml(ds);
             return `
               <span class="inline-flex items-center gap-1 rounded-md bg-rose-50 px-2 py-0.5 text-xs font-medium text-rose-700 border border-rose-200">
                 ${state.month}/${dayNum}
-                <button type="button" data-remove-unavail="${person.id}|${ds}" aria-label="移除禁排日 ${ds}" class="text-rose-400 hover:text-rose-700">&times;</button>
+                <button type="button" data-remove-unavail="${safeId}|${safeDs}" aria-label="移除禁排日 ${safeDs}" class="text-rose-400 hover:text-rose-700">&times;</button>
               </span>
             `;
           }).join('');
@@ -2071,12 +2378,12 @@
               <!-- Left: Active Toggle & Name -->
               <div class="flex items-center gap-3 sm:w-52 sm:shrink-0">
                 <label class="inline-flex cursor-pointer items-center gap-2">
-                  <input type="checkbox" data-person-active="${person.id}" ${person.active ? 'checked' : ''}
+                  <input type="checkbox" data-person-active="${safeId}" ${person.active ? 'checked' : ''}
                     class="h-4 w-4 rounded border-slate-300 text-[#1d2945] focus:ring-[#1d2945]" />
                   <span class="sr-only">是否參與本月排班</span>
                 </label>
                 <div class="min-w-0 flex-1">
-                  <input type="text" data-person-name="${person.id}" value="${escapeHtml(person.name)}"
+                  <input type="text" data-person-name="${safeId}" value="${escapeHtml(person.name)}"
                     aria-label="人員姓名"
                     class="w-full rounded border border-transparent bg-transparent px-1 py-0.5 text-sm font-bold text-slate-900 hover:border-slate-200 focus:border-[#1d2945] focus:bg-white focus:outline-none" />
                   <div class="px-1 text-[11px] ${person.active ? 'text-emerald-600' : 'text-slate-400'}">
@@ -2089,29 +2396,29 @@
               <div class="flex items-center gap-2 sm:w-44 sm:shrink-0">
                 <span class="text-xs font-medium text-slate-500">班數</span>
                 <div class="inline-flex items-center rounded-lg border border-slate-200 bg-white">
-                  <button type="button" data-quota-step="${person.id}|-1" ${person.active ? '' : 'disabled'}
+                  <button type="button" data-quota-step="${safeId}|-1" ${person.active ? '' : 'disabled'}
                     class="px-2.5 py-1 text-sm font-bold text-slate-600 hover:bg-slate-100 disabled:opacity-40">−</button>
-                  <input type="number" min="0" max="31" data-person-quota="${person.id}"
-                    value="${person.quota}" ${person.active ? '' : 'disabled'}
+                  <input type="number" min="0" max="31" data-person-quota="${safeId}"
+                    value="${Number(person.quota) || 0}" ${person.active ? '' : 'disabled'}
                     aria-label="本月分配班數"
                     class="w-12 border-x border-slate-200 py-1 text-center text-sm font-bold text-slate-900 focus:outline-none disabled:bg-slate-50 disabled:text-slate-400" />
-                  <button type="button" data-quota-step="${person.id}|1" ${person.active ? '' : 'disabled'}
+                  <button type="button" data-quota-step="${safeId}|1" ${person.active ? '' : 'disabled'}
                     class="px-2.5 py-1 text-sm font-bold text-slate-600 hover:bg-slate-100 disabled:opacity-40">+</button>
                 </div>
-                ${overCapacity ? '<span title="分配班數超過可用平日數" class="text-xs font-bold text-rose-600">!</span>' : ''}
+                ${overCapacity ? '<span title="分配班數超過可用平日數或少於指定必排日數" class="text-xs font-bold text-rose-600">!</span>' : ''}
               </div>
 
               <!-- Right: Unavailable Dates + Delete -->
               <div class="flex flex-1 flex-wrap items-center justify-between gap-2">
                 <div class="flex flex-wrap items-center gap-1.5">
-                  <button type="button" data-open-unavail="${person.id}"
+                  <button type="button" data-open-unavail="${safeId}"
                     class="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs font-semibold text-slate-700 hover:bg-slate-100">
                     <i data-lucide="calendar-cog" class="h-3.5 w-3.5 text-slate-500"></i>
                     禁排 ${monthUnavail.length} / 指定 ${monthPinned.length}
                   </button>
                   <div class="flex flex-wrap items-center gap-1">${chipsHtml}</div>
                 </div>
-                <button type="button" data-delete-person="${person.id}" aria-label="刪除 ${escapeHtml(person.name)}"
+                <button type="button" data-delete-person="${safeId}" aria-label="刪除 ${escapeHtml(person.name)}"
                   class="rounded-lg p-1.5 text-slate-400 hover:bg-rose-50 hover:text-rose-600">
                   <i data-lucide="trash-2" class="h-4 w-4"></i>
                 </button>
@@ -2163,23 +2470,25 @@
               roleHasSingleOverflow = true;
             }
           }
-          // Check pinned day conflicts & run exact Hall's Theorem bottleneck check (incorporating pinned locks)
-          const activeRole = state.rosters[role].filter(p => p.active && p.quota > 0);
+          // Check pinned day conflicts (including active people with 0 quota) & run exact Hall's Theorem bottleneck check
+          const allActiveRole = state.rosters[role].filter(p => p.active);
+          const activeRole = allActiveRole.filter(p => p.quota > 0);
           const roleSum = activeRole.reduce((s, p) => s + p.quota, 0);
           let roleHasPinError = false;
           const pinOwnerByDate = new Map();
-          for (const p of activeRole) {
+          for (const p of allActiveRole) {
             const myPins = (p.pinned || []).filter(d => d.startsWith(monthPrefix) && workdaySet.has(d));
             if (myPins.length > p.quota) {
               capacityErrors.push(`${label}「${p.name}」（指定必排 ${myPins.length} 天，超過班數 ${p.quota} 班）`);
               roleHasPinError = true;
             }
             for (const ds of myPins) {
-              if (pinOwnerByDate.has(ds) && pinOwnerByDate.get(ds) !== p.name) {
-                capacityErrors.push(`${label}：${state.month}/${parseInt(ds.slice(-2), 10)} 同時指定給「${pinOwnerByDate.get(ds)}」與「${p.name}」`);
+              const existingOwner = pinOwnerByDate.get(ds);
+              if (existingOwner && existingOwner.id !== p.id) {
+                capacityErrors.push(`${label}：${state.month}/${parseInt(ds.slice(-2), 10)} 同時指定給「${existingOwner.name}」與「${p.name}」`);
                 roleHasPinError = true;
               } else {
-                pinOwnerByDate.set(ds, p.name);
+                pinOwnerByDate.set(ds, { id: p.id, name: p.name });
               }
             }
           }
@@ -2188,7 +2497,7 @@
               const uSet = new Set(person.unavailable || []);
               return workdays.map(wd => {
                 const owner = pinOwnerByDate.get(wd.dateStr);
-                if (owner && owner !== person.name) return false;
+                if (owner && owner.id !== person.id) return false;
                 return !uSet.has(wd.dateStr);
               });
             });
@@ -2254,7 +2563,7 @@
         document.getElementById('result-highlight-wrap').classList.toggle('hidden', viewMode !== 'calendar' || manualEditMode);
         document.getElementById('bulletin-heading').textContent = `${state.year} 年 ${state.month} 月 排班公告表`;
 
-        const TOGGLE_ON_CLASS = 'inline-flex items-center gap-1.5 rounded-lg border border-[#1d2945] bg-[#1d2945] px-3 py-1.5 text-xs font-semibold text-white shadow-xs transition hover:bg-[#152036]';
+        const TOGGLE_ON_CLASS = 'inline-flex items-center gap-1.5 rounded-lg border border-[#1d2945] bg-[#1d2945] px-3 py-1.5 text-xs font-semibold text-white shadow-sm transition hover:bg-[#152036]';
         const TOGGLE_OFF_CLASS = 'inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-50';
 
         // Mode toggle 1: Manual Edit (calendar view)
@@ -2271,7 +2580,7 @@
         const showHol = Boolean(state.options.showHolidaysInResult);
         holToggleBtn.className = showHol ? TOGGLE_ON_CLASS : TOGGLE_OFF_CLASS;
         holToggleBtn.setAttribute('aria-pressed', showHol ? 'true' : 'false');
-        holToggleLabel.textContent = showHol ? '顯示全月（含假日）' : '顯示全月（含假日）';
+        holToggleLabel.textContent = '顯示全月（含假日）';
         if (viewMode !== 'table') holToggleBtn.classList.add('hidden');
 
         const undoBtn = document.getElementById('btn-undo-schedule');
@@ -2313,7 +2622,7 @@
           const pool = role === 'performer' ? activePerformers : activeSupervisors;
           const hasIssue = issues && issues.length > 0;
           const opts = pool.map(p =>
-            `<option value="${p.id}" ${p.id === currentId ? 'selected' : ''}>${escapeHtml(p.name)}</option>`
+            `<option value="${escapeHtml(p.id)}" ${p.id === currentId ? 'selected' : ''}>${escapeHtml(p.name)}</option>`
           ).join('');
           const issueTag = hasIssue
             ? `<div class="mt-0.5 text-[11px] font-semibold text-rose-600">${escapeHtml(issues.join('、'))}</div>`
@@ -2422,8 +2731,8 @@
                 </div>
                 <div class="mt-1 space-y-1">
                   ${manualEditMode ? (() => {
-                    const pOpts = activePerformers.map(p => `<option value="${p.id}" ${p.id === entry.performerId ? 'selected' : ''}>${escapeHtml(p.name)}</option>`).join('');
-                    const sOpts = activeSupervisors.map(p => `<option value="${p.id}" ${p.id === entry.supervisorId ? 'selected' : ''}>${escapeHtml(p.name)}</option>`).join('');
+                    const pOpts = activePerformers.map(p => `<option value="${escapeHtml(p.id)}" ${p.id === entry.performerId ? 'selected' : ''}>${escapeHtml(p.name)}</option>`).join('');
+                    const sOpts = activeSupervisors.map(p => `<option value="${escapeHtml(p.id)}" ${p.id === entry.supervisorId ? 'selected' : ''}>${escapeHtml(p.name)}</option>`).join('');
                     const pSwapSelected = swapSource && swapSource.dateStr === d.dateStr && swapSource.role === 'performer';
                     const sSwapSelected = swapSource && swapSource.dateStr === d.dateStr && swapSource.role === 'supervisor';
                     const pHasIssue = issues.performer.length > 0;
@@ -2454,7 +2763,7 @@
                     <button type="button" data-highlight-name="${escapeHtml(pName)}"
                       class="flex w-full items-center gap-1 rounded-md px-1.5 py-0.5 text-left text-[11px] font-bold transition ${
                         matchP
-                          ? 'bg-[#33658a] text-white shadow-xs'
+                          ? 'bg-[#33658a] text-white shadow-sm'
                           : 'bg-[#edf3f7] text-[#21455f] hover:bg-[#e1ecf4]'
                       }">
                       <span class="shrink-0 rounded px-1 text-[9px] font-extrabold ${matchP ? 'bg-white/20 text-white' : 'bg-[#33658a] text-white'}">P</span>
@@ -2463,7 +2772,7 @@
                     <button type="button" data-highlight-name="${escapeHtml(sName)}"
                       class="flex w-full items-center gap-1 rounded-md px-1.5 py-0.5 text-left text-[11px] font-bold transition ${
                         matchS
-                          ? 'bg-[#758e4f] text-white shadow-xs'
+                          ? 'bg-[#758e4f] text-white shadow-sm'
                           : 'bg-[#f2f5ed] text-[#3f5026] hover:bg-[#e6ecdc]'
                       }">
                       <span class="shrink-0 rounded px-1 text-[9px] font-bold ${matchS ? 'bg-white/20 text-white' : 'bg-[#758e4f] text-white'}">S</span>
@@ -2506,8 +2815,8 @@
           const dimmed = highlightedPersonName && !matchP && !matchS;
 
           if (manualEditMode) {
-            const pOpts = activePerformers.map(p => `<option value="${p.id}" ${p.id === entry.performerId ? 'selected' : ''}>${escapeHtml(p.name)}</option>`).join('');
-            const sOpts = activeSupervisors.map(p => `<option value="${p.id}" ${p.id === entry.supervisorId ? 'selected' : ''}>${escapeHtml(p.name)}</option>`).join('');
+            const pOpts = activePerformers.map(p => `<option value="${escapeHtml(p.id)}" ${p.id === entry.performerId ? 'selected' : ''}>${escapeHtml(p.name)}</option>`).join('');
+            const sOpts = activeSupervisors.map(p => `<option value="${escapeHtml(p.id)}" ${p.id === entry.supervisorId ? 'selected' : ''}>${escapeHtml(p.name)}</option>`).join('');
             const pSwapSel = swapSource && swapSource.dateStr === d.dateStr && swapSource.role === 'performer';
             const sSwapSel = swapSource && swapSource.dateStr === d.dateStr && swapSource.role === 'supervisor';
             mobileHtml += `
@@ -2641,9 +2950,9 @@
             const isPinned = pinnedSet.has(d.dateStr);
             const otherOwner = otherPinnedMap.get(d.dateStr);
             const cls = isPinned
-              ? 'border-[#1d2945] bg-[#1d2945] text-white shadow-xs'
+              ? 'border-[#1d2945] bg-[#1d2945] text-white shadow-sm'
               : isBlocked
-                ? 'border-rose-500 bg-rose-500 text-white shadow-xs'
+                ? 'border-rose-500 bg-rose-500 text-white shadow-sm'
                 : 'border-slate-200 bg-white text-slate-800 hover:border-[#1d2945] hover:bg-slate-100';
             const sub = isPinned ? '★ 指定' : isBlocked ? '禁排' : (otherOwner ? '他員定' : '可排');
             html += `
@@ -3205,30 +3514,52 @@
           showToast('尚未產生排班表', 'error');
           return;
         }
+        function downloadPrintableFallback() {
+          const htmlDoc = buildStandalonePrintableHTML();
+          const blob = new Blob([htmlDoc], { type: 'text/html;charset=utf-8;' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = `排班表_列印版_${state.year}_${pad2(state.month)}.html`;
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          URL.revokeObjectURL(url);
+          showToast('此預覽視窗限制直接列印，已改為下載獨立列印版 HTML（開啟即自動列印），或可點「下載 PNG」', 'info');
+        }
+
+        const isEmbedded = (() => {
+          try {
+            return window.self !== window.top;
+          } catch (e) {
+            return true;
+          }
+        })();
+
         let printed = false;
+        let printFailed = false;
         const onBeforePrint = () => { printed = true; };
         window.addEventListener('beforeprint', onBeforePrint, { once: true });
         try {
           window.print();
         } catch (e) {
-          printed = false;
+          printFailed = true;
         }
-        setTimeout(() => {
+        if (printFailed) {
           window.removeEventListener('beforeprint', onBeforePrint);
-          if (!printed) {
-            const htmlDoc = buildStandalonePrintableHTML();
-            const blob = new Blob([htmlDoc], { type: 'text/html;charset=utf-8;' });
-            const url = URL.createObjectURL(blob);
-            const a = document.createElement('a');
-            a.href = url;
-            a.download = `排班表_列印版_${state.year}_${pad2(state.month)}.html`;
-            document.body.appendChild(a);
-            a.click();
-            document.body.removeChild(a);
-            URL.revokeObjectURL(url);
-            showToast('此預覽視窗限制直接列印，已改為下載獨立列印版 HTML（開啟即自動列印），或可點「下載公告圖 (PNG)」', 'info');
-          }
-        }, 400);
+          downloadPrintableFallback();
+          return;
+        }
+        if (isEmbedded) {
+          setTimeout(() => {
+            window.removeEventListener('beforeprint', onBeforePrint);
+            if (!printed) {
+              downloadPrintableFallback();
+            }
+          }, 400);
+        } else {
+          setTimeout(() => window.removeEventListener('beforeprint', onBeforePrint), 1000);
+        }
       }
 
       function exportProjectBackup() {
@@ -3272,19 +3603,22 @@
             return { ok: false, error: 'JSON 檔案格式錯誤，無法解析。' };
           }
           if (data && data.rosters && Array.isArray(data.rosters.performer) && Array.isArray(data.rosters.supervisor)) {
-            const y = parseInt(data.year, 10) || state.year;
-            const m = parseInt(data.month, 10) || state.month;
+            const parsedY = parseInt(data.year, 10);
+            const parsedM = parseInt(data.month, 10);
+            const y = (Number.isInteger(parsedY) && parsedY >= 2000 && parsedY <= 2100) ? parsedY : state.year;
+            const m = (Number.isInteger(parsedM) && parsedM >= 1 && parsedM <= 12) ? parsedM : state.month;
+            const sanitized = sanitizeRostersAndSchedule(data.rosters, data.schedule);
             return {
               ok: true,
               kind: 'json_backup',
               year: y,
               month: m,
-              dayOverrides: data.dayOverrides && typeof data.dayOverrides === 'object' ? data.dayOverrides : {},
-              importedCalendars: data.importedCalendars && typeof data.importedCalendars === 'object' ? data.importedCalendars : {},
-              rosters: data.rosters,
-              options: data.options && typeof data.options === 'object' ? data.options : {},
-              schedule: data.schedule && typeof data.schedule === 'object' ? data.schedule : null,
-              scheduleMonthKey: data.schedule ? (data.scheduleMonthKey || `${y}-${pad2(m)}`) : null
+              dayOverrides: sanitizeDayOverrides(data.dayOverrides),
+              importedCalendars: sanitizeImportedCalendars(data.importedCalendars),
+              rosters: sanitized.rosters,
+              options: sanitizeOptions(data.options),
+              schedule: sanitized.schedule,
+              scheduleMonthKey: sanitized.schedule ? `${y}-${pad2(m)}` : null
             };
           }
           return {
@@ -3383,15 +3717,20 @@
           const perfCounts = new Map();
           const supCounts = new Map();
           const workRows = [];
+          const rowByDate = new Map(parsed.rows.map(r => [r.dateStr, r]));
+          const daysInMonth = new Date(state.year, state.month, 0).getDate();
 
-          for (const r of parsed.rows) {
-            const [y, m, d] = r.dateStr.split('-').map(Number);
-            const def = getDefaultDayInfo(y, m, d);
-            const targetType = r.isHoliday ? 'holiday' : 'weekday';
+          // Reconcile every day of the month so manual non-workdays omitted in workdays-only CSV are preserved
+          for (let d = 1; d <= daysInMonth; d++) {
+            const dateStr = formatDateStr(state.year, state.month, d);
+            const def = getDefaultDayInfo(state.year, state.month, d);
+            const r = rowByDate.get(dateStr);
+            const isHoliday = r ? r.isHoliday : true;
+            const targetType = isHoliday ? 'holiday' : 'weekday';
             if (targetType !== def.type) {
-              state.dayOverrides[r.dateStr] = targetType;
+              state.dayOverrides[dateStr] = targetType;
             }
-            if (!r.isHoliday) {
+            if (r && !r.isHoliday) {
               workRows.push(r);
               if (r.perfName) perfCounts.set(r.perfName, (perfCounts.get(r.perfName) || 0) + 1);
               if (r.supName) supCounts.set(r.supName, (supCounts.get(r.supName) || 0) + 1);
@@ -3413,7 +3752,7 @@
             }
             for (const [name, cnt] of countMap.entries()) {
               if (!nameToPerson.has(name)) {
-                const newP = { id: uid(), name, active: true, quota: cnt, unavailable: [] };
+                const newP = { id: uid(), name, active: true, quota: cnt, unavailable: [], pinned: [] };
                 existingList.push(newP);
                 nameToPerson.set(name, newP);
               }
@@ -3739,7 +4078,8 @@
             name,
             active: true,
             quota: 0,
-            unavailable: []
+            unavailable: [],
+            pinned: []
           });
           input.value = '';
           state.schedule = null;
@@ -3839,6 +4179,12 @@
             const p = state.rosters[role].find(x => x.id === id);
             const val = nameInput.value.trim();
             if (p && val) {
+              const duplicate = state.rosters[role].some(x => x.id !== id && x.name === val);
+              if (duplicate) {
+                showToast(`「${val}」已存在於目前名單中，請使用不同姓名`, 'error');
+                nameInput.value = p.name;
+                return;
+              }
               p.name = val;
               saveState();
               renderAll();
@@ -4050,6 +4396,19 @@
           const fn = confirmAction;
           closeConfirmModal();
           if (fn) fn();
+        });
+        document.getElementById('confirm-modal').addEventListener('click', e => {
+          if (e.target.id === 'confirm-modal') closeConfirmModal();
+        });
+
+        // Close open modals on Escape key
+        document.addEventListener('keydown', e => {
+          if (e.key !== 'Escape') return;
+          if (!document.getElementById('confirm-modal').classList.contains('hidden')) {
+            closeConfirmModal();
+          } else if (modalTarget) {
+            closeUnavailModal();
+          }
         });
 
         // Options toggles
