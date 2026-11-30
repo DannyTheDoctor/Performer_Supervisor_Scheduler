@@ -3,7 +3,17 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>雙角色排班工具｜Performer &amp; Supervisor</title>
+  <title>Procedure Team 快速排班工具</title>
+  <meta name="author" content="Yang Hao Wei" />
+  <meta name="description" content="Procedure Team 快速排班工具：純前端、免安裝、無 AI 的雙角色（Performer &amp; Supervisor）月曆排班工具。內建台灣國定假日、禁排與指定必排條件、最大流瓶頸診斷，並支援 PNG 公告圖、CSV 與 Excel 匯出。" />
+  <meta name="theme-color" content="#1d2945" />
+  <meta property="og:type" content="website" />
+  <meta property="og:locale" content="zh_TW" />
+  <meta property="og:title" content="Procedure Team 快速排班工具" />
+  <meta property="og:description" content="Procedure Team 快速排班工具（Performer &amp; Supervisor）：支援台灣人事總處辦公日曆、批次貼上禁排／指定必排日、自動排班與手動對調，所有資料僅存本機不外傳。" />
+  <meta property="og:url" content="https://dannythedoctor.github.io/Performer_Supervisor_Scheduler/" />
+  <meta name="twitter:card" content="summary" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231d2945'/%3E%3Crect x='14' y='18' width='36' height='32' rx='5' fill='none' stroke='%23ffffff' stroke-width='4'/%3E%3Cpath d='M23 13v8M41 13v8M14 27h36' stroke='%23ffffff' stroke-width='4' stroke-linecap='round'/%3E%3Cpath d='M24 38l5.5 5.5L41 32' fill='none' stroke='%2334d399' stroke-width='4.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
   <style>
@@ -70,7 +80,7 @@
           <i data-lucide="calendar-check-2" class="h-5 w-5"></i>
         </div>
         <div>
-          <h1 class="text-base font-bold tracking-tight text-slate-900 sm:text-lg">雙角色排班工具</h1>
+          <h1 class="text-base font-bold tracking-tight text-slate-900 sm:text-lg">Procedure Team 快速排班工具</h1>
           <p class="text-xs text-slate-500">Performer &amp; Supervisor｜純前端規則引擎（無 AI）</p>
         </div>
       </div>
@@ -517,7 +527,7 @@
         <div id="result-calendar-view" class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5">
           <div class="mb-4 flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
             <div>
-              <h3 id="bulletin-heading" class="text-lg font-extrabold tracking-tight text-slate-900">2026 年 12 月 排班公告表</h3>
+              <h3 id="bulletin-heading" class="text-lg font-extrabold tracking-tight text-slate-900">2026年12月 Procedure Team 排班公告表</h3>
               <p class="no-print text-xs text-slate-500">點擊月曆中任一位人員姓名可快速高亮該員全月班次；按右上角「列印」可直接印出或另存 PDF 公告。</p>
             </div>
             <div class="flex flex-wrap items-center gap-2 text-xs font-semibold">
@@ -672,6 +682,29 @@
 
   <!-- Toast Container -->
   <div id="toast-container" class="no-print fixed bottom-4 right-4 z-50 flex flex-col gap-2"></div>
+
+  <!-- Footer -->
+  <footer class="no-print border-t border-slate-200 bg-white/80 py-5 text-xs text-slate-500">
+    <div class="mx-auto flex max-w-6xl flex-col gap-2 px-4 sm:flex-row sm:items-center sm:justify-between">
+      <div class="space-y-1">
+        <p class="font-medium text-slate-600">隱私保護：所有人員名單、條件與排班資料僅存於瀏覽器本機（localStorage），不會上傳至任何伺服器。</p>
+        <p>假日資料參考行政院人事行政總處公告（政府資料開放平臺資料集 14718），實際放假與補班日仍請以政府最新公告為準。</p>
+        <p class="text-slate-400">&copy; Yang Hao Wei. All Rights Reserved.</p>
+      </div>
+      <div class="flex shrink-0 items-center gap-3 font-semibold text-slate-600">
+        <a href="https://github.com/DannyTheDoctor/Performer_Supervisor_Scheduler" target="_blank" rel="noopener noreferrer"
+          class="inline-flex items-center gap-1 transition hover:text-[#1d2945]">
+          <i data-lucide="github" class="h-3.5 w-3.5"></i>
+          GitHub
+        </a>
+        <span class="text-slate-300">|</span>
+        <a href="https://github.com/DannyTheDoctor/Performer_Supervisor_Scheduler/issues" target="_blank" rel="noopener noreferrer"
+          class="transition hover:text-[#1d2945]">
+          回報問題
+        </a>
+      </div>
+    </div>
+  </footer>
 
   <script>
     (function () {
@@ -2540,11 +2573,16 @@
         document.getElementById('btn-run-solver').disabled = !allOk;
       }
 
+      function getScheduleBulletinTitle() {
+        return `${state.year}年${pad2(state.month)}月 Procedure Team 排班公告表`;
+      }
+
       function renderResultStep() {
         const emptyEl = document.getElementById('result-empty-state');
         const contentEl = document.getElementById('result-content');
-        document.getElementById('result-title').textContent = `${state.year} 年 ${state.month} 月 排班結果表`;
-        document.getElementById('print-heading').textContent = `${state.year} 年 ${state.month} 月 排班表（Performer & Supervisor）`;
+        const bulletinTitle = getScheduleBulletinTitle();
+        document.getElementById('result-title').textContent = bulletinTitle;
+        document.getElementById('print-heading').textContent = `${bulletinTitle}（Performer & Supervisor）`;
 
         if (!state.schedule) {
           emptyEl.classList.remove('hidden');
@@ -2561,7 +2599,7 @@
         document.getElementById('result-calendar-view').classList.toggle('hidden', viewMode !== 'calendar');
         document.getElementById('result-table-view').classList.toggle('hidden', viewMode !== 'table');
         document.getElementById('result-highlight-wrap').classList.toggle('hidden', viewMode !== 'calendar' || manualEditMode);
-        document.getElementById('bulletin-heading').textContent = `${state.year} 年 ${state.month} 月 排班公告表`;
+        document.getElementById('bulletin-heading').textContent = bulletinTitle;
 
         const TOGGLE_ON_CLASS = 'inline-flex items-center gap-1.5 rounded-lg border border-[#1d2945] bg-[#1d2945] px-3 py-1.5 text-xs font-semibold text-white shadow-sm transition hover:bg-[#152036]';
         const TOGGLE_OFF_CLASS = 'inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-50';
@@ -2981,11 +3019,15 @@
       // =========================================================================
       // 9. Export Utilities (CSV & TSV Clipboard)
       // =========================================================================
-      function buildExportRows() {
+      function buildExportRows(includeTitleRow = false) {
         const days = getMonthDays(state.year, state.month);
         const perfMap = Object.fromEntries(state.rosters.performer.map(p => [p.id, p.name]));
         const supMap = Object.fromEntries(state.rosters.supervisor.map(p => [p.id, p.name]));
-        const rows = [['日期', '星期', '假別', 'Performer', 'Supervisor']];
+        const rows = [];
+        if (includeTitleRow) {
+          rows.push([getScheduleBulletinTitle()]);
+        }
+        rows.push(['日期', '星期', '假別', 'Performer', 'Supervisor']);
 
         for (const d of days) {
           if (d.type === 'holiday' && !state.options.showHolidaysInResult) continue;
@@ -3008,7 +3050,7 @@
 
       function copyTableAsTSV() {
         if (!state.schedule) return;
-        const tsv = buildExportRows().map(r => r.join('\t')).join('\n');
+        const tsv = buildExportRows(true).map(r => r.join('\t')).join('\n');
         if (navigator.clipboard && navigator.clipboard.writeText) {
           navigator.clipboard.writeText(tsv).then(
             () => showToast('已複製表格，可直接貼上至 Excel 或 Google 試算表', 'success'),
@@ -3037,7 +3079,7 @@
 
       function downloadCSV() {
         if (!state.schedule) return;
-        const csvLines = buildExportRows().map(row =>
+        const csvLines = buildExportRows(true).map(row =>
           row.map(cell => `"${String(cell).replace(/"/g, '""')}"`).join(',')
         );
         const bom = '\uFEFF';
@@ -3045,12 +3087,13 @@
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.href = url;
-        a.download = `排班表_${state.year}_${pad2(state.month)}.csv`;
+        const fileName = `Procedure_Team_排班表_${state.year}_${pad2(state.month)}.csv`;
+        a.download = fileName;
         document.body.appendChild(a);
         a.click();
         document.body.removeChild(a);
         URL.revokeObjectURL(url);
-        showToast(`已下載 排班表_${state.year}_${pad2(state.month)}.csv`, 'success');
+        showToast(`已下載 ${fileName}`, 'success');
       }
 
       function drawRoundedRect(ctx, x, y, w, h, r) {
@@ -3188,8 +3231,7 @@
 
         // Header Title & Subtitle
         ctx.fillStyle = '#0f172a';
-        ctx.font = `800 30px ${fontSans}`;
-        ctx.fillText(`${state.year} 年 ${state.month} 月 排班公告表`, pad, pad + 36);
+        drawFitText(getScheduleBulletinTitle(), pad, pad + 36, width - pad * 2 - 296, 28, 800);
 
         const totalWorkdays = days.filter(d => d.type === 'weekday').length;
         ctx.fillStyle = '#64748b';
@@ -3362,17 +3404,18 @@
         );
 
         const link = document.createElement('a');
-        link.download = `排班公告_${state.year}_${pad2(state.month)}.png`;
+        const pngFileName = `Procedure_Team_排班公告_${state.year}_${pad2(state.month)}.png`;
+        link.download = pngFileName;
         link.href = canvas.toDataURL('image/png');
         document.body.appendChild(link);
         link.click();
         document.body.removeChild(link);
-        showToast(`已下載 排班公告_${state.year}_${pad2(state.month)}.png`, 'success');
+        showToast(`已下載 ${pngFileName}`, 'success');
       }
 
       function buildStandalonePrintableHTML() {
         const viewMode = state.options.resultViewMode === 'table' ? 'table' : 'calendar';
-        const title = `${state.year} 年 ${state.month} 月 排班公告表`;
+        const title = getScheduleBulletinTitle();
         const days = getMonthDays(state.year, state.month);
         const perfById = Object.fromEntries(state.rosters.performer.map(p => [p.id, p.name]));
         const supById = Object.fromEntries(state.rosters.supervisor.map(p => [p.id, p.name]));
@@ -3520,7 +3563,7 @@
           const url = URL.createObjectURL(blob);
           const a = document.createElement('a');
           a.href = url;
-          a.download = `排班表_列印版_${state.year}_${pad2(state.month)}.html`;
+          a.download = `Procedure_Team_排班表_列印版_${state.year}_${pad2(state.month)}.html`;
           document.body.appendChild(a);
           a.click();
           document.body.removeChild(a);
@@ -3566,6 +3609,7 @@
         const payload = {
           format: 'dual-role-shift-scheduler-backup',
           version: 1,
+          title: getScheduleBulletinTitle(),
           exportedAt: new Date().toISOString(),
           year: state.year,
           month: state.month,
@@ -3580,12 +3624,13 @@
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.href = url;
-        a.download = `排班專案_${state.year}_${pad2(state.month)}.json`;
+        const backupFileName = `Procedure_Team_排班專案_${state.year}_${pad2(state.month)}.json`;
+        a.download = backupFileName;
         document.body.appendChild(a);
         a.click();
         document.body.removeChild(a);
         URL.revokeObjectURL(url);
-        showToast(`已匯出完整專案備份：排班專案_${state.year}_${pad2(state.month)}.json`, 'success');
+        showToast(`已匯出完整專案備份：${backupFileName}`, 'success');
       }
 
       function parseBackupOrScheduleFile(text, fileName) {
@@ -3627,20 +3672,35 @@
           };
         }
 
-        // Parse exported schedule CSV (日期,星期,假別,Performer,Supervisor)
+        // Parse exported schedule CSV (supports optional top title row before header row: 日期,星期,假別,Performer,Supervisor)
         const lines = cleaned.replace(/\r\n/g, '\n').replace(/\r/g, '\n').split('\n').filter(l => l.trim().length > 0);
         if (lines.length < 2) {
           return { ok: false, error: 'CSV 檔案至少需要標題列與一筆排班資料。' };
         }
-        const headers = parseCSVLine(lines[0]).map(h => h.replace(/^\uFEFF/, '').trim());
-        const lowerHeaders = headers.map(h => h.toLowerCase());
 
-        const dateIdx = headers.findIndex((h, i) => h.includes('日期') || lowerHeaders[i] === 'date');
-        const typeIdx = headers.findIndex((h, i) => h.includes('假別') || h.includes('標籤'));
-        const perfIdx = lowerHeaders.findIndex(h => h.includes('performer'));
-        const supIdx = lowerHeaders.findIndex(h => h.includes('supervisor'));
+        let headerRowIdx = -1;
+        let dateIdx = -1;
+        let typeIdx = -1;
+        let perfIdx = -1;
+        let supIdx = -1;
+        const maxHeaderScan = Math.min(lines.length, 5);
+        for (let r = 0; r < maxHeaderScan; r++) {
+          const cols = parseCSVLine(lines[r]).map(h => h.replace(/^\uFEFF/, '').trim());
+          const lowerCols = cols.map(h => h.toLowerCase());
+          const dIdx = cols.findIndex((h, i) => h.includes('日期') || lowerCols[i] === 'date');
+          const pIdx = lowerCols.findIndex(h => h.includes('performer'));
+          const sIdx = lowerCols.findIndex(h => h.includes('supervisor'));
+          if (dIdx !== -1 && pIdx !== -1 && sIdx !== -1) {
+            headerRowIdx = r;
+            dateIdx = dIdx;
+            typeIdx = cols.findIndex(h => h.includes('假別') || h.includes('標籤'));
+            perfIdx = pIdx;
+            supIdx = sIdx;
+            break;
+          }
+        }
 
-        if (dateIdx === -1 || perfIdx === -1 || supIdx === -1) {
+        if (headerRowIdx === -1) {
           return {
             ok: false,
             error: '找不到「日期」、「Performer」或「Supervisor」欄位，請確認為本工具匯出的排班結果 CSV。'
@@ -3648,7 +3708,7 @@
         }
 
         const rows = [];
-        for (let i = 1; i < lines.length; i++) {
+        for (let i = headerRowIdx + 1; i < lines.length; i++) {
           const cols = parseCSVLine(lines[i]);
           if (cols.length <= Math.max(dateIdx, perfIdx, supIdx)) continue;
           const dateStr = normalizeDateToken(cols[dateIdx]);
