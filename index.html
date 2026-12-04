@@ -43,10 +43,31 @@
       color: #0f172a;
       box-shadow: 0 1px 3px rgba(15, 23, 42, 0.1);
     }
-    .role-subtab-custom[aria-checked="true"] {
-      border-style: solid;
-      border-color: rgba(29, 41, 69, 0.3);
-      color: #1d2945;
+    .roster-folder-tab {
+      position: relative;
+      border: 1px solid transparent;
+      border-bottom: none;
+      color: #64748b;
+      transition: background-color 140ms ease, color 140ms ease;
+    }
+    .roster-folder-tab:hover:not([aria-selected="true"]) {
+      color: #334155;
+      background-color: rgba(255, 255, 255, 0.65);
+    }
+    .roster-folder-tab[aria-selected="true"] {
+      background-color: #ffffff;
+      border-color: #e2e8f0;
+      color: #0f172a;
+      box-shadow: inset 0 2.5px 0 0 var(--tab-accent, #1d2945);
+    }
+    .roster-folder-tab[aria-selected="true"]::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: -1px;
+      height: 2px;
+      background: #ffffff;
     }
     .calendar-cell {
       transition: transform 120ms ease, box-shadow 120ms ease, background-color 120ms ease;
@@ -80,6 +101,9 @@
       .print-only {
         display: block !important;
       }
+      .print-flex {
+        display: flex !important;
+      }
       .print-break-avoid {
         break-inside: avoid;
         page-break-inside: avoid;
@@ -90,10 +114,18 @@
       #result-content > * + * {
         margin-top: 8px !important;
       }
-      #print-heading {
+      #result-main-card {
+        border-radius: 8px !important;
+        box-shadow: none !important;
+        border-color: #cbd5e1 !important;
+      }
+      #result-doc-header {
+        padding: 8px 12px !important;
+        border-bottom-color: #cbd5e1 !important;
+      }
+      #result-title {
         font-size: 16px !important;
         line-height: 1.25 !important;
-        margin: 0 0 6px 0 !important;
       }
       /* Force desktop calendar grid and hide mobile agenda cards on A4 portrait */
       #result-calendar-desktop {
@@ -103,18 +135,7 @@
         display: none !important;
       }
       #result-calendar-view {
-        padding: 10px 12px !important;
-        border-radius: 8px !important;
-        box-shadow: none !important;
-        border-color: #cbd5e1 !important;
-      }
-      #result-calendar-view > div:first-child {
-        margin-bottom: 8px !important;
-        padding-bottom: 6px !important;
-      }
-      #bulletin-heading {
-        font-size: 16px !important;
-        line-height: 1.2 !important;
+        padding: 8px 10px 10px 10px !important;
       }
       #result-calendar-desktop > div:first-child {
         margin-bottom: 4px !important;
@@ -264,11 +285,31 @@
         </div>
         <div>
           <h1 class="text-base font-bold tracking-tight text-slate-900 sm:text-lg">雙職位配對排班工具</h1>
-          <p class="text-xs text-slate-500">Performer &amp; Supervisor｜純前端規則引擎（無 AI）</p>
+          <p id="header-role-subtitle" class="text-xs text-slate-500">Performer &amp; Supervisor</p>
         </div>
       </div>
 
       <div class="flex flex-wrap items-center gap-2">
+        <!-- Multi-Board Workspace Switcher -->
+        <div id="board-menu-wrap" class="relative inline-flex">
+          <button type="button" id="btn-board-menu" aria-haspopup="menu" aria-expanded="false" title="切換或管理獨立排班表"
+            class="inline-flex h-9 items-center gap-1.5 rounded-lg border border-[#1d2945]/25 bg-[#1d2945]/5 px-2.5 text-xs font-bold text-[#1d2945] shadow-sm transition hover:bg-[#1d2945]/10">
+            <i data-lucide="layers" class="h-3.5 w-3.5 shrink-0 text-[#1d2945]"></i>
+            <span id="header-active-board-name" class="max-w-[130px] truncate">Procedure Team</span>
+            <i data-lucide="chevron-down" class="h-3.5 w-3.5 shrink-0 text-[#1d2945]/70"></i>
+          </button>
+          <div id="board-switcher-menu" role="menu" aria-label="班表工作區切換"
+            class="hidden absolute left-0 top-full z-40 mt-1.5 w-72 rounded-xl border border-slate-200 bg-white p-1.5 shadow-lg sm:left-auto sm:right-0">
+            <div id="board-switcher-list" class="space-y-0.5"></div>
+            <div class="my-1.5 border-t border-slate-100"></div>
+            <button type="button" id="btn-new-board" role="menuitem"
+              class="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left text-xs font-bold text-[#1d2945] transition hover:bg-slate-50">
+              <i data-lucide="plus-circle" class="h-4 w-4 shrink-0"></i>
+              <span>新增自訂班表</span>
+            </button>
+          </div>
+        </div>
+
         <div class="flex h-9 items-center gap-1 rounded-lg border border-slate-200 bg-slate-50 px-1 text-sm">
           <button type="button" id="btn-prev-month" aria-label="上一個月" title="上一個月"
             class="flex h-7 w-7 items-center justify-center rounded-md text-slate-500 transition hover:bg-white hover:text-slate-900 hover:shadow-sm">
@@ -287,39 +328,46 @@
             <i data-lucide="chevron-right" class="h-4 w-4"></i>
           </button>
         </div>
-        <div id="header-month-summary" class="hidden h-9 rounded-lg border border-slate-200 bg-slate-100 px-3 text-xs font-medium text-slate-700 md:flex md:items-center md:gap-1.5">
-        </div>
         <input id="backup-file-input" type="file" accept=".json,.csv,application/json,text/csv" class="hidden" />
         <div id="backup-menu-wrap" class="relative inline-flex">
           <div class="inline-flex h-9 overflow-hidden rounded-lg border border-slate-200 bg-white divide-x divide-slate-200 shadow-sm" role="group" aria-label="專案備份與還原">
-            <button type="button" id="btn-export-backup-menu" aria-haspopup="menu" aria-expanded="false" title="選擇匯出本月或全部月份專案備份檔（JSON）"
+            <button type="button" id="btn-export-backup-menu" aria-haspopup="menu" aria-expanded="false" title="選擇匯出專案備份檔（JSON）"
               class="inline-flex h-full items-center gap-1.5 px-3 text-xs font-semibold text-slate-700 transition hover:bg-slate-50">
               <i data-lucide="save" class="h-3.5 w-3.5 text-slate-500"></i>
               <span>匯出備份</span>
               <i data-lucide="chevron-down" class="h-3 w-3 text-slate-400"></i>
             </button>
-            <button type="button" id="btn-import-backup" title="匯入先前儲存的專案檔（單月／全月份 JSON）或排班表（CSV）"
+            <button type="button" id="btn-import-backup" title="匯入先前儲存的專案檔（單月／班表／完整 JSON）或排班表（CSV）"
               class="inline-flex h-full items-center gap-1.5 px-3 text-xs font-semibold text-slate-700 transition hover:bg-slate-50">
               <i data-lucide="folder-open" class="h-3.5 w-3.5 text-slate-500"></i>
               <span>匯入還原</span>
             </button>
           </div>
           <div id="export-backup-menu" role="menu" aria-label="匯出備份選項"
-            class="hidden absolute right-0 top-full z-40 mt-1.5 w-64 rounded-xl border border-slate-200 bg-white p-1.5 shadow-lg">
+            class="hidden absolute right-0 top-full z-40 mt-1.5 w-72 rounded-xl border border-slate-200 bg-white p-1.5 shadow-lg">
             <button type="button" id="btn-export-backup" role="menuitem"
               class="flex w-full items-start gap-2.5 rounded-lg px-2.5 py-2 text-left transition hover:bg-slate-50">
               <i data-lucide="file-json" class="mt-0.5 h-4 w-4 shrink-0 text-slate-500"></i>
               <span class="min-w-0">
-                <span class="block text-xs font-bold text-slate-800">匯出本月備份（JSON）</span>
-                <span id="export-current-month-sub" class="block text-[11px] text-slate-500">僅含目前檢視月份</span>
+                <span class="block text-xs font-bold text-slate-800">當前班表單月（JSON）</span>
+                <span id="export-current-month-sub" class="block text-[11px] text-slate-500">僅含目前班表與月份</span>
               </span>
             </button>
-            <button type="button" id="btn-export-all-backup" role="menuitem"
+            <button type="button" id="btn-export-board-backup" role="menuitem"
               class="mt-0.5 flex w-full items-start gap-2.5 rounded-lg px-2.5 py-2 text-left transition hover:bg-slate-50">
+              <i data-lucide="folder-archive" class="mt-0.5 h-4 w-4 shrink-0 text-[#33658a]"></i>
+              <span class="min-w-0">
+                <span class="block text-xs font-bold text-slate-800">當前班表全部月份（JSON）</span>
+                <span id="export-board-months-sub" class="block text-[11px] text-slate-500">打包此班表所有已暫存月份</span>
+              </span>
+            </button>
+            <div class="my-1 border-t border-slate-100"></div>
+            <button type="button" id="btn-export-all-backup" role="menuitem"
+              class="flex w-full items-start gap-2.5 rounded-lg px-2.5 py-2 text-left transition hover:bg-slate-50">
               <i data-lucide="archive" class="mt-0.5 h-4 w-4 shrink-0 text-[#1d2945]"></i>
               <span class="min-w-0">
-                <span class="block text-xs font-bold text-slate-800">匯出全部月份備份（JSON）</span>
-                <span id="export-all-months-sub" class="block text-[11px] text-slate-500">打包所有已暫存月份</span>
+                <span class="block text-xs font-bold text-slate-800">所有班表與全部月份（JSON）</span>
+                <span id="export-all-months-sub" class="block text-[11px] text-slate-500">完整遷移所有班表、月份與電話紀錄</span>
               </span>
             </button>
           </div>
@@ -361,13 +409,13 @@
     <!-- STEP 1: Calendar & Day Tags -->
     <section id="panel-calendar" class="space-y-4">
       <div class="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
-        <div class="flex flex-wrap items-start justify-between gap-3">
-          <div class="space-y-1">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div class="space-y-0.5">
             <div class="flex flex-wrap items-center gap-2">
               <h2 id="cal-title" class="text-lg font-bold text-slate-900">2026 年 12 月 日期與假別</h2>
               <span id="cal-source-badge" class="inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-medium"></span>
             </div>
-            <p class="text-xs text-slate-500">點擊任一日期即可手動切換「平日（需排班）」或「假日（不排班）」。</p>
+            <p class="text-xs text-slate-500">點擊月曆日期可切換「平日／假日」</p>
           </div>
           <div class="flex flex-wrap items-center gap-2">
             <input id="official-cal-file-input" type="file" accept=".csv,.json,text/csv,application/json" class="hidden" />
@@ -388,42 +436,6 @@
               下一步：設定名單
               <i data-lucide="arrow-right" class="h-3.5 w-3.5"></i>
             </button>
-          </div>
-        </div>
-
-        <!-- Inline Compact Schedule Title Bar -->
-        <div class="mt-3 flex flex-wrap items-center justify-between gap-2.5 border-t border-slate-100 pt-3">
-          <div class="flex flex-wrap items-center gap-2">
-            <span class="inline-flex items-center gap-1 text-xs font-bold text-slate-700">
-              <i data-lucide="tag" class="h-3.5 w-3.5 text-slate-400"></i>
-              班表標題
-            </span>
-            <div class="inline-flex items-center gap-0.5 rounded-lg bg-slate-100 p-0.5" role="radiogroup" aria-label="排班表標題選項">
-              <button type="button" role="radio" data-title-preset="Procedure Team" aria-checked="true"
-                class="role-subtab rounded-md border border-transparent px-2.5 py-1 text-xs font-semibold text-slate-600 transition hover:text-slate-900">
-                Procedure Team
-              </button>
-              <button type="button" role="radio" data-title-preset="治療會診班" aria-checked="false"
-                class="role-subtab rounded-md border border-transparent px-2.5 py-1 text-xs font-semibold text-slate-600 transition hover:text-slate-900">
-                治療會診班
-              </button>
-              <span class="mx-0.5 h-4 w-px bg-slate-300/80" aria-hidden="true"></span>
-              <button type="button" role="radio" data-title-preset="custom" aria-checked="false"
-                class="role-subtab role-subtab-custom inline-flex items-center gap-1 rounded-md border border-dashed border-slate-300 px-2.5 py-1 text-xs font-semibold text-slate-600 transition hover:border-slate-400 hover:text-[#1d2945]">
-                <i data-lucide="pencil-line" class="h-3 w-3"></i>
-                <span>自訂</span>
-              </button>
-            </div>
-            <div id="custom-title-wrap" class="hidden w-48 sm:w-52">
-              <input id="custom-title-input" type="text" maxlength="40" autocomplete="off" spellcheck="false"
-                placeholder="輸入自訂標題（最多 40 字）" aria-label="自訂排班表標題名稱"
-                class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1 text-xs font-semibold text-slate-800 placeholder-slate-400 focus:border-[#1d2945] focus:outline-none focus:ring-2 focus:ring-[#1d2945]/20" />
-            </div>
-            <span id="custom-title-security-hint" class="hidden text-[11px] font-medium text-amber-700">已過濾不安全字元</span>
-          </div>
-          <div class="flex items-center gap-1 text-xs text-slate-500">
-            <span>預覽：</span>
-            <span id="schedule-title-preview" class="font-semibold text-slate-800"></span>
           </div>
         </div>
       </div>
@@ -466,120 +478,134 @@
             <span class="inline-flex items-center gap-1.5"><span class="h-3 w-3 rounded border border-rose-200 bg-rose-50"></span>假日（休假）</span>
             <span class="inline-flex items-center gap-1.5"><span class="h-2 w-2 rounded-full bg-amber-500"></span>已手動修改</span>
           </div>
-          <div id="imported-cal-summary" class="flex flex-wrap items-center gap-1.5">資料來源：行政院人事行政總處 115／116 年政府行政機關辦公日曆表（支援匯入政府資料開放平臺資料集 14718 CSV／JSON）</div>
+          <div id="imported-cal-summary" class="flex flex-wrap items-center gap-1.5"></div>
         </div>
       </div>
     </section>
 
-    <!-- STEP 2: Performer & Supervisor Rosters -->
-    <section id="panel-rosters" class="hidden space-y-4">
-      <!-- Role Switcher + Summary -->
-      <div class="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
-        <div class="inline-flex rounded-lg bg-slate-100 p-1" role="tablist" aria-label="名單角色切換">
-          <button type="button" role="tab" data-role-tab="performer" aria-selected="true"
-            class="role-subtab flex items-center gap-2 rounded-md px-3.5 py-1.5 text-sm font-semibold transition">
-            <span class="h-2.5 w-2.5 rounded-full bg-[#33658a]" aria-hidden="true"></span>
-            <span>Performer 名單</span>
-            <span id="badge-performer-quota" class="rounded-full px-2 py-0.5 text-xs font-bold"></span>
-          </button>
-          <button type="button" role="tab" data-role-tab="supervisor" aria-selected="false"
-            class="role-subtab flex items-center gap-2 rounded-md px-3.5 py-1.5 text-sm font-semibold transition">
-            <span class="h-2.5 w-2.5 rounded-full bg-[#758e4f]" aria-hidden="true"></span>
-            <span>Supervisor 名單</span>
-            <span id="badge-supervisor-quota" class="rounded-full px-2 py-0.5 text-xs font-bold"></span>
-          </button>
-        </div>
-
-        <div class="flex flex-wrap items-center gap-2">
-          <button type="button" id="btn-load-sample"
-            class="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50">
-            <i data-lucide="sparkles" class="h-3.5 w-3.5"></i>
-            載入範例名單
-          </button>
-          <button type="button" data-goto-tab="generate"
-            class="inline-flex items-center gap-1.5 rounded-lg bg-[#1d2945] px-3.5 py-1.5 text-xs font-semibold text-white shadow-sm hover:bg-[#152036]">
-            下一步：執行排班
-            <i data-lucide="arrow-right" class="h-3.5 w-3.5"></i>
-          </button>
-        </div>
-      </div>
-
-      <!-- Unified Smart Bulk Paste Box (Roster + Optional Unavailable Dates) -->
-      <div class="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <div>
-            <h3 id="paste-section-title" class="text-sm font-bold text-slate-900">批次匯入 Performer 名單與日期條件</h3>
-            <p class="text-xs text-slate-500">每行一人，後方日期預設為<strong>禁排日</strong>，日期前加 <code class="rounded bg-slate-100 px-1 font-bold">+</code> 代表<strong>指定必排日</strong>（沒填日期即無限制）；純名單也可用逗號、頓號分隔。支援 Excel 兩欄、<code class="rounded bg-slate-100 px-1">12/4</code>、<code class="rounded bg-slate-100 px-1">+12/10</code> 或區間 <code class="rounded bg-slate-100 px-1">12/1~12/3</code>。</p>
-          </div>
-          <span id="paste-preview-count" class="text-xs font-medium text-[#1d2945]"></span>
-        </div>
-        <div class="mt-2.5 flex flex-col gap-2.5 sm:flex-row sm:items-stretch">
-          <textarea id="bulk-paste-input" rows="4"
-            placeholder="例如：&#10;王小明 2026/12/01, 2026/12/04, +2026/12/10&#10;李佳玲 12/8, +12/15&#10;陳冠宇&#10;張雅婷、林志豪"
-            class="w-full flex-1 resize-none rounded-lg border border-slate-300 bg-slate-50/50 px-3 py-2 text-sm text-slate-800 placeholder-slate-400 focus:border-[#1d2945] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#1d2945]/20"></textarea>
-          <div class="flex flex-row gap-2 sm:w-44 sm:flex-col">
-            <button type="button" id="btn-paste-append"
-              class="flex-1 inline-flex items-center justify-center gap-1.5 rounded-lg bg-slate-900 px-3 py-2 text-xs font-semibold text-white hover:bg-slate-800">
-              <i data-lucide="user-plus" class="h-3.5 w-3.5"></i>
-              合併／更新名單
+    <!-- STEP 2: Performer & Supervisor Rosters (Unified Folder-Tab Workspace) -->
+    <section id="panel-rosters" class="hidden">
+      <div class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+        <!-- Attached Role Folder Tabs + Global Step Actions -->
+        <div class="flex flex-wrap items-end justify-between gap-2 border-b border-slate-200 bg-slate-50/90 px-4 pt-2.5">
+          <div class="-mb-px flex items-end gap-1.5" role="tablist" aria-label="名單角色切換">
+            <button type="button" role="tab" data-role-tab="performer" aria-selected="true"
+              style="--tab-accent:#33658a;"
+              class="roster-folder-tab flex items-center gap-2 rounded-t-xl px-4 py-2.5 text-sm font-bold">
+              <span class="h-2.5 w-2.5 rounded-full bg-[#33658a]" aria-hidden="true"></span>
+              <span id="tab-label-performer">Performer 名單</span>
+              <span id="badge-performer-quota" class="rounded-full px-2 py-0.5 text-xs font-bold"></span>
             </button>
-            <button type="button" id="btn-paste-replace"
-              class="flex-1 inline-flex items-center justify-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50">
-              <i data-lucide="replace" class="h-3.5 w-3.5"></i>
-              取代整份名單
+            <button type="button" role="tab" data-role-tab="supervisor" aria-selected="false"
+              style="--tab-accent:#758e4f;"
+              class="roster-folder-tab flex items-center gap-2 rounded-t-xl px-4 py-2.5 text-sm font-bold">
+              <span class="h-2.5 w-2.5 rounded-full bg-[#758e4f]" aria-hidden="true"></span>
+              <span id="tab-label-supervisor">Supervisor 名單</span>
+              <span id="badge-supervisor-quota" class="rounded-full px-2 py-0.5 text-xs font-bold"></span>
+            </button>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2 pb-2.5">
+            <button type="button" id="btn-load-sample"
+              class="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50">
+              <i data-lucide="sparkles" class="h-3.5 w-3.5"></i>
+              載入範例名單
+            </button>
+            <button type="button" data-goto-tab="generate"
+              class="inline-flex items-center gap-1.5 rounded-lg bg-[#1d2945] px-3.5 py-1.5 text-xs font-semibold text-white shadow-sm hover:bg-[#152036]">
+              下一步：執行排班
+              <i data-lucide="arrow-right" class="h-3.5 w-3.5"></i>
             </button>
           </div>
         </div>
-        <div class="mt-2">
-          <label class="inline-flex cursor-pointer items-center gap-2 text-xs text-slate-600">
-            <input id="opt-paste-overwrite-unavail" type="checkbox" class="h-3.5 w-3.5 rounded border-slate-300 text-[#1d2945] focus:ring-[#1d2945]" />
-            合併更新時，覆蓋已存在人員的本月禁排／指定日（未勾選則保留原設定並疊加）
-          </label>
-        </div>
-      </div>
 
-      <!-- Active Role Roster Toolbar & List -->
-      <div class="rounded-xl border border-slate-200 bg-white shadow-sm">
-        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 p-4">
-          <div class="space-y-0.5">
-            <div class="flex flex-wrap items-center gap-2">
-              <h3 id="roster-list-title" class="text-sm font-bold text-slate-900">Performer 人員與本月排班變數</h3>
-              <span id="roster-quota-status" class="rounded-full px-2.5 py-0.5 text-xs font-semibold"></span>
+        <!-- Connected Active-Role Body -->
+        <div id="roster-tab-panel" class="bg-white">
+          <!-- Smart Bulk Paste Section -->
+          <div class="border-b border-slate-200 p-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex flex-wrap items-baseline gap-x-2.5 gap-y-0.5">
+                <h3 id="paste-section-title" class="text-sm font-bold text-slate-900">批次匯入 Performer 名單與日期條件</h3>
+                <span class="text-xs text-slate-500">日期為禁排，前加 <code class="rounded bg-slate-100 px-1 font-bold text-slate-700">+</code> 為指定必排（支援區間 <code class="rounded bg-slate-100 px-1">12/1~12/3</code>）</span>
+              </div>
+              <span id="paste-preview-count" class="text-xs font-medium text-[#1d2945]"></span>
             </div>
-            <p class="text-xs text-slate-500">所有參與排班者的「本月班數」總和須等於本月平日數（<span id="roster-target-workdays" class="font-bold text-slate-700">0</span> 班）。</p>
+            <div class="mt-2.5 flex flex-col gap-2.5 sm:flex-row sm:items-stretch">
+              <textarea id="bulk-paste-input" rows="3"
+                placeholder="例如：&#10;王小明 2026/12/01, 2026/12/04, +2026/12/10&#10;李佳玲 12/8, +12/15&#10;張雅婷、林志豪"
+                class="w-full flex-1 resize-none rounded-lg border border-slate-300 bg-slate-50/50 px-3 py-2 text-sm text-slate-800 placeholder-slate-400 focus:border-[#1d2945] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#1d2945]/20"></textarea>
+              <div class="flex flex-row gap-2 sm:w-44 sm:flex-col">
+                <button type="button" id="btn-paste-append"
+                  class="flex-1 inline-flex items-center justify-center gap-1.5 rounded-lg bg-slate-900 px-3 py-2 text-xs font-semibold text-white hover:bg-slate-800">
+                  <i data-lucide="user-plus" class="h-3.5 w-3.5"></i>
+                  合併／更新名單
+                </button>
+                <button type="button" id="btn-paste-replace"
+                  class="flex-1 inline-flex items-center justify-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50">
+                  <i data-lucide="replace" class="h-3.5 w-3.5"></i>
+                  取代整份名單
+                </button>
+              </div>
+            </div>
+            <div class="mt-2">
+              <label class="inline-flex cursor-pointer items-center gap-2 text-xs text-slate-600">
+                <input id="opt-paste-overwrite-unavail" type="checkbox" class="h-3.5 w-3.5 rounded border-slate-300 text-[#1d2945] focus:ring-[#1d2945]" />
+                合併更新時，覆蓋已存在人員的本月禁排／指定日（未勾選則保留原設定並疊加）
+              </label>
+            </div>
           </div>
-          <div class="flex flex-wrap items-center gap-1.5">
-            <button type="button" id="btn-distribute-even"
-              class="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50">
-              <i data-lucide="divide" class="h-3.5 w-3.5 text-slate-500"></i>
-              平均分配班數
-            </button>
-            <button type="button" id="btn-toggle-all-active"
-              class="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50">
-              <i data-lucide="check-square" class="h-3.5 w-3.5"></i>
-              全選／取消參與
-            </button>
-            <button type="button" id="btn-clear-role"
-              class="inline-flex items-center gap-1 rounded-lg border border-rose-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-rose-600 hover:bg-rose-50">
-              <i data-lucide="trash-2" class="h-3.5 w-3.5"></i>
-              清空名單
-            </button>
+
+          <!-- Active Role Roster Toolbar & List -->
+          <div>
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 px-4 py-3.5">
+              <div class="flex flex-wrap items-center gap-2">
+                <h3 id="roster-list-title" class="text-sm font-bold text-slate-900">Performer 名單</h3>
+                <span id="roster-quota-status" class="rounded-full px-2.5 py-0.5 text-xs font-semibold"></span>
+              </div>
+              <div class="flex flex-wrap items-center gap-1.5">
+                <button type="button" id="btn-distribute-even"
+                  class="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50">
+                  <i data-lucide="divide" class="h-3.5 w-3.5 text-slate-500"></i>
+                  平均分配班數
+                </button>
+                <button type="button" id="btn-toggle-all-active"
+                  class="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50">
+                  <i data-lucide="check-square" class="h-3.5 w-3.5"></i>
+                  全選／取消參與
+                </button>
+                <button type="button" id="btn-clear-role"
+                  class="inline-flex items-center gap-1 rounded-lg border border-rose-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-rose-600 hover:bg-rose-50">
+                  <i data-lucide="trash-2" class="h-3.5 w-3.5"></i>
+                  清空名單
+                </button>
+              </div>
+            </div>
+
+            <!-- Roster Items Container -->
+            <div id="roster-list-container" class="divide-y divide-slate-100"></div>
+
+            <!-- Bottom Subtle Quick Add -->
+            <div id="roster-add-row" class="border-t border-slate-100">
+              <button type="button" id="btn-show-single-add"
+                class="flex w-full items-center justify-center gap-1.5 py-2.5 text-xs font-medium text-slate-400 transition hover:bg-slate-50 hover:text-slate-600">
+                <i data-lucide="plus" class="h-3.5 w-3.5"></i>
+                <span>新增</span>
+              </button>
+              <div id="single-add-inline" class="hidden flex items-center gap-2 bg-slate-50/70 px-4 py-2.5">
+                <input id="single-name-input" type="text" placeholder="輸入人員姓名，按 Enter 加入..."
+                  class="flex-1 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-sm text-slate-800 placeholder-slate-400 focus:border-[#1d2945] focus:outline-none focus:ring-2 focus:ring-[#1d2945]/20" />
+                <button type="button" id="btn-add-single"
+                  class="inline-flex items-center gap-1 rounded-lg bg-slate-800 px-3 py-1.5 text-xs font-semibold text-white hover:bg-slate-700">
+                  加入
+                </button>
+                <button type="button" id="btn-cancel-single-add"
+                  class="rounded-lg px-2 py-1.5 text-xs font-medium text-slate-500 transition hover:bg-slate-200/70 hover:text-slate-700">
+                  取消
+                </button>
+              </div>
+            </div>
           </div>
         </div>
-
-        <!-- Quick Single Add -->
-        <div class="flex items-center gap-2 border-b border-slate-100 bg-slate-50/60 px-4 py-2.5">
-          <input id="single-name-input" type="text" placeholder="快速新增單一位人員姓名，按 Enter 加入..."
-            class="flex-1 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-sm text-slate-800 placeholder-slate-400 focus:border-[#1d2945] focus:outline-none focus:ring-2 focus:ring-[#1d2945]/20" />
-          <button type="button" id="btn-add-single"
-            class="inline-flex items-center gap-1 rounded-lg bg-slate-800 px-3 py-1.5 text-xs font-semibold text-white hover:bg-slate-700">
-            <i data-lucide="plus" class="h-3.5 w-3.5"></i>
-            新增
-          </button>
-        </div>
-
-        <!-- Roster Items Container -->
-        <div id="roster-list-container" class="divide-y divide-slate-100"></div>
       </div>
     </section>
 
@@ -587,35 +613,25 @@
     <section id="panel-generate" class="hidden space-y-4">
       <div class="rounded-xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5">
         <h2 class="text-lg font-bold text-slate-900">排班條件檢查與執行</h2>
-        <p class="mt-0.5 text-xs text-slate-500 sm:text-sm">使用純規則回溯演算法（Backtracking + 約束傳播），確保班數、禁排日與不連班條件皆被精確滿足。</p>
 
         <!-- Validation Cards -->
         <div id="validation-checklist" class="mt-4 grid gap-3 sm:grid-cols-2"></div>
 
         <!-- Rules Options -->
-        <div class="mt-5 rounded-xl border border-slate-200 bg-slate-50/70 p-4">
-          <h3 class="text-sm font-bold text-slate-800">排班規則設定</h3>
-          <div class="mt-3 space-y-2.5 text-sm">
-            <label class="flex cursor-pointer items-start gap-2.5">
-              <input id="opt-avoid-consecutive" type="checkbox" class="mt-0.5 h-4 w-4 rounded border-slate-300 text-[#1d2945] focus:ring-[#1d2945]" />
-              <span>
-                <span class="font-semibold text-slate-800">避免連續排班</span>
-                <span class="block text-xs text-slate-500">勾選時：同一人不會被排在連續的日子；取消勾選時：允許連續排班（不檢查連班限制）。</span>
-              </span>
+        <div class="mt-4 rounded-xl border border-slate-200 bg-slate-50/70 p-4">
+          <h3 class="text-sm font-bold text-slate-800">排班規則</h3>
+          <div class="mt-2.5 space-y-2 text-sm">
+            <label class="flex cursor-pointer items-center gap-2.5">
+              <input id="opt-avoid-consecutive" type="checkbox" class="h-4 w-4 rounded border-slate-300 text-[#1d2945] focus:ring-[#1d2945]" />
+              <span class="font-semibold text-slate-800">避免連續排班</span>
             </label>
-            <label id="wrap-forbid-cross-weekend" class="ml-6 flex cursor-pointer items-start gap-2.5">
-              <input id="opt-forbid-cross-weekend" type="checkbox" class="mt-0.5 h-4 w-4 rounded border-slate-300 text-[#1d2945] focus:ring-[#1d2945]" />
-              <span>
-                <span class="font-semibold text-slate-800">同時禁止跨假日／週末連續排班</span>
-                <span class="block text-xs text-slate-500">勾選時：相鄰兩個「平日」不可排同一人（例如週五接下週一）；取消勾選時：僅禁止相鄰日曆日（例如週一接週二）。</span>
-              </span>
+            <label id="wrap-forbid-cross-weekend" class="ml-6 flex cursor-pointer items-center gap-2.5">
+              <input id="opt-forbid-cross-weekend" type="checkbox" class="h-4 w-4 rounded border-slate-300 text-[#1d2945] focus:ring-[#1d2945]" />
+              <span class="font-medium text-slate-700">同時禁止跨假日／週末連續排班<span class="ml-1 text-xs font-normal text-slate-500">（如週五接下週一）</span></span>
             </label>
-            <label class="flex cursor-pointer items-start gap-2.5">
-              <input id="opt-forbid-dual-role" type="checkbox" class="mt-0.5 h-4 w-4 rounded border-slate-300 text-[#1d2945] focus:ring-[#1d2945]" />
-              <span>
-                <span class="font-semibold text-slate-800">避免同日兼任 Performer 與 Supervisor</span>
-                <span class="block text-xs text-slate-500">若同一姓名同時出現在兩份名單中，排班時避免同一天同時擔任兩個角色。</span>
-              </span>
+            <label class="flex cursor-pointer items-center gap-2.5">
+              <input id="opt-forbid-dual-role" type="checkbox" class="h-4 w-4 rounded border-slate-300 text-[#1d2945] focus:ring-[#1d2945]" />
+              <span id="opt-dual-role-label" class="font-semibold text-slate-800">避免同日兼任 Performer 與 Supervisor</span>
             </label>
           </div>
         </div>
@@ -641,63 +657,12 @@
 
     <!-- STEP 4: Schedule Result Table & Export -->
     <section id="panel-result" class="hidden space-y-4">
-      <div class="no-print flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
-        <div>
-          <h2 id="result-title" class="text-lg font-bold text-slate-900">排班結果表</h2>
-          <p class="text-xs text-slate-500">可直接匯出 CSV、複製貼上至 Excel／Google 試算表，或於表格中手動微調並即時檢查衝突。</p>
-        </div>
-        <div class="flex flex-wrap items-center gap-2.5">
-          <button type="button" id="btn-reroll-schedule"
-            class="inline-flex h-8 items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-700 shadow-sm transition hover:bg-slate-50">
-            <i data-lucide="shuffle" class="h-3.5 w-3.5 text-slate-500"></i>
-            重新排班
-          </button>
-
-          <div class="hidden h-5 w-px bg-slate-200 sm:block" aria-hidden="true"></div>
-
-          <!-- Unified Output / Export Action Group -->
-          <div class="inline-flex flex-wrap overflow-hidden rounded-lg border border-slate-200 bg-white divide-x divide-slate-200 shadow-sm" role="group" aria-label="輸出與匯出工具">
-            <button type="button" id="btn-copy-tsv"
-              class="inline-flex h-[30px] items-center gap-1.5 px-3 text-xs font-semibold text-slate-700 transition hover:bg-slate-50">
-              <i data-lucide="copy" class="h-3.5 w-3.5 text-slate-500"></i>
-              複製表格
-            </button>
-            <button type="button" id="btn-download-csv"
-              class="inline-flex h-[30px] items-center gap-1.5 px-3 text-xs font-semibold text-slate-700 transition hover:bg-slate-50">
-              <i data-lucide="file-spreadsheet" class="h-3.5 w-3.5 text-slate-500"></i>
-              匯出 CSV
-            </button>
-            <button type="button" id="btn-download-png"
-              class="inline-flex h-[30px] items-center gap-1.5 px-3 text-xs font-semibold text-slate-700 transition hover:bg-slate-50">
-              <i data-lucide="image" class="h-3.5 w-3.5 text-slate-500"></i>
-              下載 PNG
-            </button>
-            <button type="button" id="btn-print"
-              class="inline-flex h-[30px] items-center gap-1.5 px-3 text-xs font-semibold text-slate-700 transition hover:bg-slate-50">
-              <i data-lucide="printer" class="h-3.5 w-3.5 text-slate-500"></i>
-              列印
-            </button>
-          </div>
-
-          <!-- Preset-Exclusive Action Slot (治療會診班) -->
-          <div id="therapy-action-slot" class="hidden items-center gap-2.5">
-            <div class="hidden h-5 w-px bg-slate-200 sm:block" aria-hidden="true"></div>
-            <button type="button" id="btn-print-therapy"
-              class="inline-flex h-8 items-center gap-1.5 rounded-lg bg-[#1d2945] px-3 text-xs font-bold text-white shadow-sm ring-1 ring-[#1d2945]/20 transition hover:bg-[#152036]">
-              <span class="flex h-4 w-4 items-center justify-center rounded bg-white/15 text-[10px] font-extrabold text-white" aria-hidden="true">W</span>
-              <span>下載治療班 Word</span>
-            </button>
-          </div>
-        </div>
-      </div>
-
       <!-- Empty state if not yet generated -->
-      <div id="result-empty-state" class="rounded-xl border border-dashed border-slate-300 bg-white p-10 text-center">
+      <div id="result-empty-state" class="rounded-2xl border border-dashed border-slate-300 bg-white p-10 text-center">
         <div class="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-slate-100 text-slate-400">
           <i data-lucide="table-2" class="h-6 w-6"></i>
         </div>
         <h3 class="mt-3 text-base font-bold text-slate-800">尚未產生本月排班表</h3>
-        <p class="mt-1 text-xs text-slate-500">請先確認日期假別與兩份名單的班數設定，再前往執行排班。</p>
         <div class="mt-4 flex flex-wrap items-center justify-center gap-2">
           <button type="button" data-goto-tab="generate"
             class="inline-flex items-center gap-1.5 rounded-lg bg-[#1d2945] px-4 py-2 text-xs font-semibold text-white hover:bg-[#152036]">
@@ -714,125 +679,170 @@
 
       <!-- Populated Result Content -->
       <div id="result-content" class="hidden space-y-4">
-        <div id="print-heading-wrap" class="hidden mb-2">
-          <h1 id="print-heading" class="text-xl font-bold text-slate-900"></h1>
-        </div>
-
-        <!-- View Mode Switcher + Filter + Live Conflict Alert -->
-        <div class="no-print flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white px-4 py-2.5 shadow-sm">
-          <div class="flex flex-wrap items-center gap-3">
-            <div class="inline-flex rounded-lg bg-slate-100 p-1" role="tablist" aria-label="排班結果檢視模式">
-              <button type="button" role="tab" data-result-view="calendar" aria-selected="true"
-                class="role-subtab inline-flex items-center gap-1.5 rounded-md px-3 py-1 text-xs font-semibold transition">
-                <i data-lucide="calendar-days" class="h-3.5 w-3.5"></i>
-                月曆公告檢視
+        <!-- Unified Schedule Document Card (Header + Sub-Toolbar + Calendar/Table) -->
+        <div id="result-main-card" class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+          <!-- Row 1: Single Document Title & Export Actions -->
+          <div id="result-doc-header" class="flex flex-wrap items-center justify-between gap-2.5 border-b border-slate-200 px-4 py-3.5 sm:px-5">
+            <h2 id="result-title" class="min-w-0 truncate text-lg font-extrabold tracking-tight text-slate-900">排班結果表</h2>
+            <div class="no-print flex shrink-0 flex-wrap items-center gap-2">
+              <button type="button" id="btn-reroll-schedule"
+                class="inline-flex h-8 items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 text-xs font-semibold text-slate-700 shadow-sm transition hover:bg-slate-50">
+                <i data-lucide="shuffle" class="h-3.5 w-3.5 text-slate-500"></i>
+                重新排班
               </button>
-              <button type="button" role="tab" data-result-view="table" aria-selected="false"
-                class="role-subtab inline-flex items-center gap-1.5 rounded-md px-3 py-1 text-xs font-semibold transition">
-                <i data-lucide="table" class="h-3.5 w-3.5"></i>
-                表格編輯檢視
+
+              <div class="hidden h-5 w-px bg-slate-200 sm:block" aria-hidden="true"></div>
+
+              <!-- Unified Output / Export Action Group -->
+              <div class="inline-flex flex-wrap overflow-hidden rounded-lg border border-slate-200 bg-white divide-x divide-slate-200 shadow-sm" role="group" aria-label="輸出與匯出工具">
+                <button type="button" id="btn-copy-tsv"
+                  class="inline-flex h-[30px] items-center gap-1.5 px-2.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-50">
+                  <i data-lucide="copy" class="h-3.5 w-3.5 text-slate-500"></i>
+                  複製表格
+                </button>
+                <button type="button" id="btn-download-csv"
+                  class="inline-flex h-[30px] items-center gap-1.5 px-2.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-50">
+                  <i data-lucide="file-spreadsheet" class="h-3.5 w-3.5 text-slate-500"></i>
+                  匯出 CSV
+                </button>
+                <button type="button" id="btn-download-png"
+                  class="inline-flex h-[30px] items-center gap-1.5 px-2.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-50">
+                  <i data-lucide="image" class="h-3.5 w-3.5 text-slate-500"></i>
+                  下載 PNG
+                </button>
+                <button type="button" id="btn-print"
+                  class="inline-flex h-[30px] items-center gap-1.5 px-2.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-50">
+                  <i data-lucide="printer" class="h-3.5 w-3.5 text-slate-500"></i>
+                  列印
+                </button>
+              </div>
+
+              <!-- Preset-Exclusive Action Slot (治療會診班) -->
+              <div id="therapy-action-slot" class="hidden items-center gap-2">
+                <div class="hidden h-5 w-px bg-slate-200 sm:block" aria-hidden="true"></div>
+                <button type="button" id="btn-print-therapy"
+                  class="inline-flex h-8 items-center gap-1.5 rounded-lg bg-[#1d2945] px-2.5 text-xs font-bold text-white shadow-sm ring-1 ring-[#1d2945]/20 transition hover:bg-[#152036]">
+                  <span class="flex h-4 w-4 items-center justify-center rounded bg-white/15 text-[10px] font-extrabold text-white" aria-hidden="true">W</span>
+                  <span>下載治療班 Word</span>
+                </button>
+              </div>
+            </div>
+            <!-- Print-only Role Legend -->
+            <div id="print-legend-pills" class="hidden print-flex items-center gap-2 text-xs font-semibold"></div>
+          </div>
+
+          <!-- Row 2: Integrated View / Edit / Status / Legend Sub-Toolbar -->
+          <div class="no-print flex flex-wrap items-center justify-between gap-2.5 border-b border-slate-100 bg-slate-50/75 px-4 py-2.5 sm:px-5">
+            <div class="flex flex-wrap items-center gap-2.5">
+              <div class="inline-flex rounded-lg bg-slate-200/70 p-0.5" role="tablist" aria-label="排班結果檢視模式">
+                <button type="button" role="tab" data-result-view="calendar" aria-selected="true"
+                  class="role-subtab inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-semibold transition">
+                  <i data-lucide="calendar-days" class="h-3.5 w-3.5"></i>
+                  月曆
+                </button>
+                <button type="button" role="tab" data-result-view="table" aria-selected="false"
+                  class="role-subtab inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-semibold transition">
+                  <i data-lucide="table" class="h-3.5 w-3.5"></i>
+                  表格
+                </button>
+              </div>
+
+              <div class="hidden h-5 w-px bg-slate-200 sm:block" aria-hidden="true"></div>
+
+              <!-- Unified Mode Toggle Slot -->
+              <button type="button" id="btn-toggle-manual-edit" aria-pressed="false"
+                class="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-xs font-semibold text-slate-700 transition hover:bg-slate-50">
+                <i data-lucide="pencil-line" class="h-3.5 w-3.5"></i>
+                <span id="manual-edit-btn-label">手動調整</span>
               </button>
+
+              <button type="button" id="btn-toggle-show-holidays" aria-pressed="false"
+                class="hidden inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-xs font-semibold text-slate-700 transition hover:bg-slate-50">
+                <i data-lucide="calendar-range" class="h-3.5 w-3.5"></i>
+                <span id="show-holidays-btn-label">含假日</span>
+              </button>
+
+              <button type="button" id="btn-undo-schedule" disabled
+                class="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-xs font-semibold text-slate-700 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40">
+                <i data-lucide="undo-2" class="h-3.5 w-3.5 text-slate-500"></i>
+                復原
+              </button>
+
+              <div id="result-highlight-wrap" class="flex items-center gap-1.5 text-xs">
+                <label for="result-highlight-select" class="sr-only">高亮人員</label>
+                <select id="result-highlight-select" aria-label="高亮人員"
+                  class="rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-xs font-semibold text-slate-700 focus:border-[#1d2945] focus:outline-none">
+                  <option value="">全部顯示</option>
+                </select>
+              </div>
             </div>
 
-            <div class="hidden h-5 w-px bg-slate-200 sm:block" aria-hidden="true"></div>
+            <div class="flex flex-wrap items-center gap-2">
+              <div id="result-conflict-summary" class="text-xs font-semibold"></div>
+              <div id="result-legend-pills" class="flex items-center gap-1.5 text-xs font-semibold">
+                <span class="inline-flex items-center gap-1.5 rounded-full border border-[#c2d6e4] bg-[#edf3f7] px-2.5 py-0.5 text-[#21455f]">
+                  <span id="legend-dot-performer" class="hidden h-2 w-2 rounded-full bg-[#33658a]" aria-hidden="true"></span>
+                  <span id="legend-badge-performer" class="flex h-4 min-w-[16px] items-center justify-center rounded-full bg-[#33658a] px-1 text-[10px] font-extrabold text-white">P</span>
+                  <span id="legend-label-performer">Performer</span>
+                </span>
+                <span class="inline-flex items-center gap-1.5 rounded-full border border-[#ced9bd] bg-[#f2f5ed] px-2.5 py-0.5 text-[#3f5026]">
+                  <span id="legend-dot-supervisor" class="hidden h-2 w-2 rounded-full bg-[#758e4f]" aria-hidden="true"></span>
+                  <span id="legend-badge-supervisor" class="flex h-4 min-w-[16px] items-center justify-center rounded-full bg-[#758e4f] px-1 text-[10px] font-bold text-white">S</span>
+                  <span id="legend-label-supervisor">Supervisor</span>
+                </span>
+              </div>
+            </div>
+          </div>
 
-            <!-- Unified Mode Toggle Slot (same visual grammar & position across both views) -->
-            <button type="button" id="btn-toggle-manual-edit" aria-pressed="false"
-              class="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-50">
-              <i data-lucide="pencil-line" class="h-3.5 w-3.5"></i>
-              <span id="manual-edit-btn-label">手動調整</span>
+          <!-- Active Swap State Strip (only shown while swapping two dates) -->
+          <div id="manual-edit-banner" class="no-print hidden flex flex-wrap items-center justify-between gap-2 border-b border-amber-200 bg-amber-50 px-4 py-2 text-xs text-amber-900 sm:px-5">
+            <div id="manual-edit-banner-text" class="font-medium"></div>
+            <button type="button" id="btn-cancel-swap" class="rounded-md border border-amber-300 bg-white px-2.5 py-0.5 text-xs font-semibold text-amber-800 hover:bg-amber-100">
+              取消對調
             </button>
-
-            <button type="button" id="btn-toggle-show-holidays" aria-pressed="false"
-              class="hidden inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-50">
-              <i data-lucide="calendar-range" class="h-3.5 w-3.5"></i>
-              <span id="show-holidays-btn-label">顯示全月（含假日）</span>
-            </button>
-
-            <button type="button" id="btn-undo-schedule" disabled
-              class="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40">
-              <i data-lucide="undo-2" class="h-3.5 w-3.5 text-slate-500"></i>
-              復原
-            </button>
-
-            <div id="result-highlight-wrap" class="flex items-center gap-1.5 text-xs">
-              <label for="result-highlight-select" class="font-medium text-slate-500">高亮人員：</label>
-              <select id="result-highlight-select"
-                class="rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-700 focus:border-[#1d2945] focus:outline-none">
-                <option value="">全部顯示</option>
-              </select>
-            </div>
-          </div>
-          <div id="result-conflict-summary" class="text-xs font-semibold"></div>
-        </div>
-
-        <!-- Manual Edit Guidance / Swap Banner -->
-        <div id="manual-edit-banner" class="no-print hidden flex flex-wrap items-center justify-between gap-2 rounded-xl border border-amber-200 bg-amber-50 px-4 py-2.5 text-xs text-amber-900">
-          <div id="manual-edit-banner-text" class="font-medium">
-            手動調整模式已開啟：可直接在月曆格下拉選單更改人選，或點選兩個日期的「⇄」按鈕一鍵對調換班（班數維持不變）。
-          </div>
-          <button type="button" id="btn-cancel-swap" class="hidden rounded-md border border-amber-300 bg-white px-2.5 py-1 text-xs font-semibold text-amber-800 hover:bg-amber-100">
-            取消對調選取
-          </button>
-        </div>
-
-        <!-- Visual Calendar Bulletin View -->
-        <div id="result-calendar-view" class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5">
-          <div class="mb-4 flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
-            <div>
-              <h3 id="bulletin-heading" class="text-lg font-extrabold tracking-tight text-slate-900">2026年12月 Procedure Team 排班公告表</h3>
-              <p class="no-print text-xs text-slate-500">點擊月曆中任一位人員姓名可快速高亮該員全月班次；按右上角「列印」可直接印出或另存 PDF 公告。</p>
-            </div>
-            <div class="flex flex-wrap items-center gap-2 text-xs font-semibold">
-              <span class="inline-flex items-center gap-1.5 rounded-full border border-[#c2d6e4] bg-[#edf3f7] px-2.5 py-1 text-[#21455f]">
-                <span class="flex h-4 w-4 items-center justify-center rounded-full bg-[#33658a] text-[10px] font-extrabold text-white">P</span>
-                Performer
-              </span>
-              <span class="inline-flex items-center gap-1.5 rounded-full border border-[#ced9bd] bg-[#f2f5ed] px-2.5 py-1 text-[#3f5026]">
-                <span class="flex h-4 w-4 items-center justify-center rounded-full bg-[#758e4f] text-[10px] font-bold text-white">S</span>
-                Supervisor
-              </span>
-            </div>
           </div>
 
-          <!-- Desktop / Tablet Calendar Grid -->
-          <div id="result-calendar-desktop" class="hidden md:block">
-            <div class="mb-2 grid grid-cols-7 gap-2 text-center text-xs font-bold text-slate-500">
-              <div class="rounded-lg bg-rose-50/80 py-2 text-rose-600">週日</div>
-              <div class="rounded-lg bg-slate-100/80 py-2 text-slate-700">週一</div>
-              <div class="rounded-lg bg-slate-100/80 py-2 text-slate-700">週二</div>
-              <div class="rounded-lg bg-slate-100/80 py-2 text-slate-700">週三</div>
-              <div class="rounded-lg bg-slate-100/80 py-2 text-slate-700">週四</div>
-              <div class="rounded-lg bg-slate-100/80 py-2 text-slate-700">週五</div>
-              <div class="rounded-lg bg-rose-50/80 py-2 text-rose-600">週六</div>
+          <!-- Visual Calendar Bulletin View -->
+          <div id="result-calendar-view" class="p-4 sm:p-5">
+            <!-- Desktop / Tablet Calendar Grid -->
+            <div id="result-calendar-desktop" class="hidden md:block">
+              <div class="mb-2 grid grid-cols-7 gap-2 text-center text-xs font-bold text-slate-500">
+                <div class="rounded-lg bg-rose-50/80 py-2 text-rose-600">週日</div>
+                <div class="rounded-lg bg-slate-100/80 py-2 text-slate-700">週一</div>
+                <div class="rounded-lg bg-slate-100/80 py-2 text-slate-700">週二</div>
+                <div class="rounded-lg bg-slate-100/80 py-2 text-slate-700">週三</div>
+                <div class="rounded-lg bg-slate-100/80 py-2 text-slate-700">週四</div>
+                <div class="rounded-lg bg-slate-100/80 py-2 text-slate-700">週五</div>
+                <div class="rounded-lg bg-rose-50/80 py-2 text-rose-600">週六</div>
+              </div>
+              <div id="result-calendar-grid" class="grid grid-cols-7 gap-2"></div>
             </div>
-            <div id="result-calendar-grid" class="grid grid-cols-7 gap-2"></div>
+
+            <!-- Mobile Stacked Agenda Cards -->
+            <div id="result-mobile-list" class="space-y-2 md:hidden"></div>
           </div>
 
-          <!-- Mobile Stacked Agenda Cards (clear full names on small screens) -->
-          <div id="result-mobile-list" class="space-y-2 md:hidden"></div>
-        </div>
-
-        <!-- Main Output Table -->
-        <div id="result-table-view" class="hidden overflow-x-auto rounded-xl border border-slate-200 bg-white shadow-sm">
-          <table class="w-full border-collapse text-left text-sm">
-            <thead>
-              <tr class="border-b border-slate-200 bg-slate-50 text-xs font-bold uppercase tracking-wider text-slate-600">
-                <th class="px-4 py-3">日期</th>
-                <th class="px-3 py-3">星期</th>
-                <th class="px-3 py-3">標籤</th>
-                <th class="px-4 py-3">Performer</th>
-                <th class="px-4 py-3">Supervisor</th>
-              </tr>
-            </thead>
-            <tbody id="result-table-body" class="divide-y divide-slate-100"></tbody>
-          </table>
+          <!-- Main Output Table -->
+          <div id="result-table-view" class="hidden overflow-x-auto">
+            <table class="w-full border-collapse text-left text-sm">
+              <thead>
+                <tr class="border-b border-slate-200 bg-slate-50/80 text-xs font-bold uppercase tracking-wider text-slate-600">
+                  <th class="px-4 py-3">日期</th>
+                  <th class="px-3 py-3">星期</th>
+                  <th class="px-3 py-3">標籤</th>
+                  <th id="th-role-performer" class="px-4 py-3">Performer</th>
+                  <th id="th-role-supervisor" class="px-4 py-3">Supervisor</th>
+                </tr>
+              </thead>
+              <tbody id="result-table-body" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
         </div>
 
         <!-- Statistics Verification Tables -->
         <div class="print-stats-grid grid gap-4 md:grid-cols-2 print-break-avoid">
           <div class="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
-            <h3 class="text-sm font-bold text-slate-900">Performer 班數與規則檢核</h3>
+            <h3 id="stats-title-performer" class="text-sm font-bold text-slate-900">Performer 班數與規則檢核</h3>
             <div class="mt-2.5 overflow-x-auto">
               <table class="w-full text-left text-xs">
                 <thead>
@@ -849,7 +859,7 @@
           </div>
 
           <div class="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
-            <h3 class="text-sm font-bold text-slate-900">Supervisor 班數與規則檢核</h3>
+            <h3 id="stats-title-supervisor" class="text-sm font-bold text-slate-900">Supervisor 班數與規則檢核</h3>
             <div class="mt-2.5 overflow-x-auto">
               <table class="w-full text-left text-xs">
                 <thead>
@@ -953,12 +963,55 @@
 
       <!-- Optional F1/F2 Phone / Extension Strip -->
       <div class="border-b border-slate-200 bg-slate-50/80 px-5 py-2.5">
+        <p class="mb-2 text-xs text-slate-600">填入電話／分機後將自動帶入 Word 檔輸出並記住供下次使用（留空則保留空白括號）：</p>
         <div id="therapy-ext-inputs" class="space-y-1.5"></div>
       </div>
 
       <!-- Live WYSIWYG Preview -->
       <div class="flex-1 overflow-y-auto bg-slate-100/80 p-4">
         <div id="therapy-preview-container" class="therapy-preview-paper"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Create / Edit Custom Board -->
+  <div id="board-editor-modal" role="dialog" aria-modal="true" aria-labelledby="board-editor-title" class="no-print fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 p-4 backdrop-blur-sm">
+    <div class="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-5 shadow-xl">
+      <div class="flex items-center justify-between">
+        <h3 id="board-editor-title" class="text-base font-bold text-slate-900">新增自訂班表</h3>
+        <button type="button" id="btn-close-board-editor" aria-label="關閉"
+          class="rounded-lg p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-700">
+          <i data-lucide="x" class="h-5 w-5"></i>
+        </button>
+      </div>
+      <div class="mt-4 space-y-3">
+        <div>
+          <label for="board-input-name" class="block text-xs font-bold text-slate-700">班表名稱</label>
+          <input id="board-input-name" type="text" maxlength="40" autocomplete="off" placeholder="例如：急診值班、內視鏡輪值"
+            class="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-800 placeholder-slate-400 focus:border-[#1d2945] focus:outline-none focus:ring-2 focus:ring-[#1d2945]/20" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label for="board-input-role1" class="block text-xs font-bold text-[#21455f]">職位 1 名稱</label>
+            <input id="board-input-role1" type="text" maxlength="20" autocomplete="off" placeholder="例如：Performer"
+              class="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-800 placeholder-slate-400 focus:border-[#1d2945] focus:outline-none focus:ring-2 focus:ring-[#1d2945]/20" />
+          </div>
+          <div>
+            <label for="board-input-role2" class="block text-xs font-bold text-[#3f5026]">職位 2 名稱</label>
+            <input id="board-input-role2" type="text" maxlength="20" autocomplete="off" placeholder="例如：Supervisor"
+              class="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-800 placeholder-slate-400 focus:border-[#1d2945] focus:outline-none focus:ring-2 focus:ring-[#1d2945]/20" />
+          </div>
+        </div>
+      </div>
+      <div class="mt-5 flex justify-end gap-2">
+        <button type="button" id="btn-board-editor-cancel"
+          class="rounded-lg border border-slate-200 px-3.5 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50">
+          取消
+        </button>
+        <button type="button" id="btn-board-editor-save"
+          class="rounded-lg bg-[#1d2945] px-4 py-1.5 text-xs font-bold text-white hover:bg-[#152036]">
+          儲存
+        </button>
       </div>
     </div>
   </div>
@@ -1107,52 +1160,37 @@
         };
       }
 
-      const defaultYM = getDefaultNextMonth();
-      let state = {
-        year: defaultYM.year,
-        month: defaultYM.month,
-        activeTab: 'calendar',
-        activeRole: 'performer',
-        dayOverrides: {}, // { 'YYYY-MM-DD': 'weekday' | 'holiday' }
-        importedCalendars: {}, // { [year]: { holidays: {}, makeups: {}, sourceName: '' } }
-        rosters: {
-          performer: [],
-          supervisor: []
-        },
-        options: {
-          avoidConsecutive: true,
-          forbidCrossWeekend: true,
-          forbidSameDayDualRole: true,
-          showHolidaysInResult: false,
-          resultViewMode: 'calendar',
-          scheduleTitlePreset: 'Procedure Team',
-          customScheduleTitle: ''
-        },
-        scheduleMonthKey: null,
-        schedule: null, // { 'YYYY-MM-DD': { performerId, supervisorId } }
-        monthlyData: {}, // { 'YYYY-MM': { rosters, schedule, updatedAt } }
-        personExtensions: {} // { [baseName]: '4650' } optional extension/code for therapy print template
-      };
-
-      let modalTarget = null; // { role, personId }
-      let confirmAction = null;
-      let highlightedPersonName = '';
-      let manualEditMode = false;
-      let swapSource = null; // { dateStr, role }
-      let scheduleHistory = []; // stack of serialized schedule snapshots for undo
-
-      function getCurrentMonthKey() {
-        return `${state.year}-${pad2(state.month)}`;
-      }
-
       const ISO_DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
       const MONTH_KEY_RE = /^\d{4}-\d{2}$/;
       const MAX_SAVED_MONTHS = 24;
+      const MAX_CUSTOM_BOARDS = 20;
       const SAFE_ID_RE = /^[a-zA-Z0-9_-]{1,64}$/;
       const VALID_TABS = new Set(['calendar', 'rosters', 'generate', 'result']);
-      const SCHEDULE_TITLE_PRESETS = ['Procedure Team', '治療會診班'];
       const SCHEDULE_TITLE_MAX_LEN = 40;
+      const ROLE_NAME_MAX_LEN = 20;
       const WINDOWS_RESERVED_FILENAME_RE = /^(con|prn|aux|nul|com[1-9]|lpt[1-9])$/i;
+
+      const BUILTIN_BOARD_DEFS = {
+        procedure_team: {
+          id: 'procedure_team',
+          name: 'Procedure Team',
+          builtin: true,
+          role1Name: 'Performer',
+          role1Badge: 'P',
+          role2Name: 'Supervisor',
+          role2Badge: 'S'
+        },
+        therapy_consult: {
+          id: 'therapy_consult',
+          name: '治療會診班',
+          builtin: true,
+          role1Name: 'F1',
+          role1Badge: 'F1',
+          role2Name: 'F2',
+          role2Badge: 'F2'
+        }
+      };
+      const BUILTIN_BOARD_IDS = ['procedure_team', 'therapy_consult'];
 
       function sanitizeScheduleTitle(raw) {
         if (typeof raw !== 'string') return '';
@@ -1164,6 +1202,113 @@
           .replace(/\s+/g, ' ')
           .trim()
           .slice(0, SCHEDULE_TITLE_MAX_LEN);
+      }
+
+      function sanitizeRoleName(raw, fallback) {
+        const clean = sanitizeScheduleTitle(raw).slice(0, ROLE_NAME_MAX_LEN);
+        return clean || fallback;
+      }
+
+      function deriveRoleBadge(roleName, fallback) {
+        const s = sanitizeRoleName(roleName, fallback);
+        if (/^[A-Za-z0-9]{1,2}$/.test(s)) return s.toUpperCase();
+        if (/^[A-Za-z]/.test(s)) return s.slice(0, 1).toUpperCase();
+        return s.slice(0, 1);
+      }
+
+      function createDefaultBoardOptions() {
+        return {
+          avoidConsecutive: true,
+          forbidCrossWeekend: true,
+          forbidSameDayDualRole: true,
+          showHolidaysInResult: false,
+          resultViewMode: 'calendar'
+        };
+      }
+
+      function createEmptyBoard(meta, ym) {
+        const useYM = ym || getDefaultNextMonth();
+        const role1Name = meta.builtin ? meta.role1Name : sanitizeRoleName(meta.role1Name, 'Performer');
+        const role2Name = meta.builtin ? meta.role2Name : sanitizeRoleName(meta.role2Name, 'Supervisor');
+        return {
+          id: meta.id,
+          name: meta.builtin ? meta.name : (sanitizeScheduleTitle(meta.name) || '自訂班表'),
+          builtin: Boolean(meta.builtin),
+          role1Name,
+          role1Badge: meta.builtin ? meta.role1Badge : deriveRoleBadge(role1Name, 'P'),
+          role2Name,
+          role2Badge: meta.builtin ? meta.role2Badge : deriveRoleBadge(role2Name, 'S'),
+          year: useYM.year,
+          month: useYM.month,
+          dayOverrides: {},
+          options: createDefaultBoardOptions(),
+          monthlyData: {}
+        };
+      }
+
+      function createInitialBoardsMap(ym) {
+        const useYM = ym || getDefaultNextMonth();
+        return {
+          procedure_team: createEmptyBoard(BUILTIN_BOARD_DEFS.procedure_team, useYM),
+          therapy_consult: createEmptyBoard(BUILTIN_BOARD_DEFS.therapy_consult, useYM)
+        };
+      }
+
+      const defaultYM = getDefaultNextMonth();
+      let state = {
+        activeBoardId: 'procedure_team',
+        boardOrder: [...BUILTIN_BOARD_IDS],
+        boards: createInitialBoardsMap(defaultYM),
+        year: defaultYM.year,
+        month: defaultYM.month,
+        activeTab: 'calendar',
+        activeRole: 'performer',
+        dayOverrides: {}, // Active board projection: { 'YYYY-MM-DD': 'weekday' | 'holiday' }
+        importedCalendars: {}, // Global across boards: { [year]: { holidays: {}, makeups: {}, sourceName: '' } }
+        rosters: {
+          performer: [],
+          supervisor: []
+        },
+        options: createDefaultBoardOptions(),
+        scheduleMonthKey: null,
+        schedule: null, // Active board projection: { 'YYYY-MM-DD': { performerId, supervisorId } }
+        monthlyData: {}, // Active board projection: { 'YYYY-MM': { rosters, schedule, updatedAt } }
+        personExtensions: {} // Global doctor phone/ext map: { [baseName]: '4650' }
+      };
+
+      let modalTarget = null; // { role, personId }
+      let boardEditorTargetId = null; // null = create new, string = edit existing custom board
+      let confirmAction = null;
+      let highlightedPersonName = '';
+      let manualEditMode = false;
+      let swapSource = null; // { dateStr, role }
+      let scheduleHistory = []; // stack of serialized schedule snapshots for undo
+
+      function getCurrentMonthKey() {
+        return `${state.year}-${pad2(state.month)}`;
+      }
+
+      function getActiveBoard() {
+        if (!state.boards || !state.boards[state.activeBoardId]) {
+          if (!state.boards) state.boards = createInitialBoardsMap(getDefaultNextMonth());
+          if (!state.boards.procedure_team) state.boards.procedure_team = createEmptyBoard(BUILTIN_BOARD_DEFS.procedure_team);
+          state.activeBoardId = 'procedure_team';
+        }
+        return state.boards[state.activeBoardId];
+      }
+
+      function getRoleLabel(role) {
+        const b = getActiveBoard();
+        return role === 'performer' ? b.role1Name : b.role2Name;
+      }
+
+      function getRoleBadge(role) {
+        const b = getActiveBoard();
+        return role === 'performer' ? b.role1Badge : b.role2Badge;
+      }
+
+      function isTherapyBoard() {
+        return state.activeBoardId === 'therapy_consult';
       }
 
       function sanitizeFileNamePrefix(titleName) {
@@ -1187,14 +1332,7 @@
       }
 
       function getScheduleTitleName() {
-        const preset = state.options.scheduleTitlePreset;
-        if (preset === 'custom') {
-          return sanitizeScheduleTitle(state.options.customScheduleTitle || '');
-        }
-        if (SCHEDULE_TITLE_PRESETS.includes(preset)) {
-          return preset;
-        }
-        return SCHEDULE_TITLE_PRESETS[0];
+        return sanitizeScheduleTitle(getActiveBoard().name || '');
       }
 
       function getExportFileName(baseLabel, ext) {
@@ -1272,17 +1410,12 @@
 
       function sanitizeOptions(raw) {
         const src = raw && typeof raw === 'object' ? raw : {};
-        const validPreset = (src.scheduleTitlePreset === 'custom' || SCHEDULE_TITLE_PRESETS.includes(src.scheduleTitlePreset))
-          ? src.scheduleTitlePreset
-          : SCHEDULE_TITLE_PRESETS[0];
         return {
           avoidConsecutive: typeof src.avoidConsecutive === 'boolean' ? src.avoidConsecutive : true,
           forbidCrossWeekend: typeof src.forbidCrossWeekend === 'boolean' ? src.forbidCrossWeekend : true,
           forbidSameDayDualRole: typeof src.forbidSameDayDualRole === 'boolean' ? src.forbidSameDayDualRole : true,
           showHolidaysInResult: typeof src.showHolidaysInResult === 'boolean' ? src.showHolidaysInResult : false,
-          resultViewMode: src.resultViewMode === 'table' ? 'table' : 'calendar',
-          scheduleTitlePreset: validPreset,
-          customScheduleTitle: sanitizeScheduleTitle(src.customScheduleTitle || '')
+          resultViewMode: src.resultViewMode === 'table' ? 'table' : 'calendar'
         };
       }
 
@@ -1411,6 +1544,61 @@
         return pruneMonthlyData(out, null);
       }
 
+      function sanitizeBoardRecord(raw, fallbackId, defaultYMObj) {
+        const nextYM = defaultYMObj || getDefaultNextMonth();
+        const builtinDef = BUILTIN_BOARD_DEFS[fallbackId];
+        const src = raw && typeof raw === 'object' ? raw : {};
+        const parsedY = parseInt(src.year, 10);
+        const parsedM = parseInt(src.month, 10);
+        const year = (Number.isInteger(parsedY) && parsedY >= 2000 && parsedY <= 2100) ? parsedY : nextYM.year;
+        const month = (Number.isInteger(parsedM) && parsedM >= 1 && parsedM <= 12) ? parsedM : nextYM.month;
+
+        const role1Name = builtinDef ? builtinDef.role1Name : sanitizeRoleName(src.role1Name, 'Performer');
+        const role2Name = builtinDef ? builtinDef.role2Name : sanitizeRoleName(src.role2Name, 'Supervisor');
+        return {
+          id: builtinDef ? builtinDef.id : (SAFE_ID_RE.test(fallbackId) ? fallbackId : ('b_' + uid())),
+          name: builtinDef ? builtinDef.name : (sanitizeScheduleTitle(src.name) || '自訂班表'),
+          builtin: Boolean(builtinDef),
+          role1Name,
+          role1Badge: builtinDef ? builtinDef.role1Badge : deriveRoleBadge(role1Name, 'P'),
+          role2Name,
+          role2Badge: builtinDef ? builtinDef.role2Badge : deriveRoleBadge(role2Name, 'S'),
+          year,
+          month,
+          dayOverrides: sanitizeDayOverrides(src.dayOverrides),
+          options: sanitizeOptions(src.options),
+          monthlyData: sanitizeMonthlyData(src.monthlyData)
+        };
+      }
+
+      function sanitizeBoardsCollection(rawBoards, rawOrder, defaultYMObj) {
+        const nextYM = defaultYMObj || getDefaultNextMonth();
+        const boards = createInitialBoardsMap(nextYM);
+        const order = [...BUILTIN_BOARD_IDS];
+        let customCount = 0;
+
+        if (rawBoards && typeof rawBoards === 'object' && !Array.isArray(rawBoards)) {
+          for (const bid of BUILTIN_BOARD_IDS) {
+            if (rawBoards[bid]) {
+              boards[bid] = sanitizeBoardRecord(rawBoards[bid], bid, nextYM);
+            }
+          }
+          const candidateKeys = Array.isArray(rawOrder)
+            ? [...rawOrder, ...Object.keys(rawBoards)]
+            : Object.keys(rawBoards);
+          const seen = new Set(order);
+          for (const k of candidateKeys) {
+            if (seen.has(k) || !rawBoards[k] || !SAFE_ID_RE.test(k)) continue;
+            if (customCount >= MAX_CUSTOM_BOARDS) break;
+            boards[k] = sanitizeBoardRecord(rawBoards[k], k, nextYM);
+            order.push(k);
+            seen.add(k);
+            customCount++;
+          }
+        }
+        return { boards, boardOrder: order };
+      }
+
       function snapshotCurrentMonth(forceSave = false) {
         if (!state.monthlyData || typeof state.monthlyData !== 'object') {
           state.monthlyData = {};
@@ -1429,6 +1617,145 @@
           updatedAt: Date.now()
         };
         pruneMonthlyData(state.monthlyData, mk);
+      }
+
+      function syncActiveBoardToMap(syncCurrentMonth = true) {
+        if (syncCurrentMonth) {
+          snapshotCurrentMonth(false);
+        }
+        const board = getActiveBoard();
+        board.year = state.year;
+        board.month = state.month;
+        board.dayOverrides = { ...(state.dayOverrides || {}) };
+        board.options = { ...(state.options || createDefaultBoardOptions()) };
+        board.monthlyData = state.monthlyData || {};
+      }
+
+      function loadBoardIntoState(boardId) {
+        if (!state.boards[boardId]) boardId = 'procedure_team';
+        state.activeBoardId = boardId;
+        const board = state.boards[boardId];
+        state.year = board.year;
+        state.month = board.month;
+        state.dayOverrides = { ...(board.dayOverrides || {}) };
+        state.options = { ...createDefaultBoardOptions(), ...(board.options || {}) };
+        state.monthlyData = board.monthlyData || {};
+
+        const mk = getCurrentMonthKey();
+        const savedMonth = state.monthlyData[mk];
+        if (savedMonth) {
+          state.rosters = cloneRosters(savedMonth.rosters, `${mk}-`);
+          state.schedule = cloneSchedule(savedMonth.schedule);
+          state.scheduleMonthKey = state.schedule ? mk : null;
+        } else {
+          // If this board has another saved month, carry over its latest roster names as a helpful starting point
+          const otherKeys = Object.keys(state.monthlyData).sort((a, b) => (state.monthlyData[b].updatedAt || 0) - (state.monthlyData[a].updatedAt || 0));
+          if (otherKeys.length > 0) {
+            const latest = state.monthlyData[otherKeys[0]];
+            const carryRole = list => (list || []).map(p => ({
+              id: p.id,
+              name: p.name,
+              active: Boolean(p.active),
+              quota: Number(p.quota) || 0,
+              unavailable: [],
+              pinned: []
+            }));
+            state.rosters = {
+              performer: carryRole(latest.rosters?.performer),
+              supervisor: carryRole(latest.rosters?.supervisor)
+            };
+          } else {
+            state.rosters = { performer: [], supervisor: [] };
+          }
+          state.schedule = null;
+          state.scheduleMonthKey = null;
+        }
+      }
+
+      function switchToBoard(boardId) {
+        if (!state.boards[boardId] || boardId === state.activeBoardId) return;
+        syncActiveBoardToMap(true);
+        loadBoardIntoState(boardId);
+        scheduleHistory = [];
+        swapSource = null;
+        manualEditMode = false;
+        highlightedPersonName = '';
+        saveState(false);
+        initYearMonthSelectors();
+        renderAll();
+      }
+
+      function createCustomBoard(name, role1Name, role2Name) {
+        const customCount = state.boardOrder.filter(id => !BUILTIN_BOARD_DEFS[id]).length;
+        if (customCount >= MAX_CUSTOM_BOARDS) {
+          showToast(`最多可建立 ${MAX_CUSTOM_BOARDS} 個自訂班表`, 'error');
+          return null;
+        }
+        const cleanName = sanitizeScheduleTitle(name);
+        if (!cleanName) {
+          showToast('請輸入班表名稱', 'error');
+          return null;
+        }
+        const newId = 'b_' + Math.random().toString(36).slice(2, 9) + Date.now().toString(36).slice(-4);
+        const newBoard = createEmptyBoard({
+          id: newId,
+          name: cleanName,
+          builtin: false,
+          role1Name: sanitizeRoleName(role1Name, 'Performer'),
+          role2Name: sanitizeRoleName(role2Name, 'Supervisor')
+        }, { year: state.year, month: state.month });
+
+        syncActiveBoardToMap(true);
+        state.boards[newId] = newBoard;
+        state.boardOrder.push(newId);
+        loadBoardIntoState(newId);
+        scheduleHistory = [];
+        swapSource = null;
+        manualEditMode = false;
+        highlightedPersonName = '';
+        saveState(false);
+        initYearMonthSelectors();
+        renderAll();
+        showToast(`已新增自訂班表「${cleanName}」`, 'success');
+        return newId;
+      }
+
+      function updateCustomBoard(boardId, name, role1Name, role2Name) {
+        const board = state.boards[boardId];
+        if (!board || board.builtin) return false;
+        const cleanName = sanitizeScheduleTitle(name);
+        if (!cleanName) {
+          showToast('請輸入班表名稱', 'error');
+          return false;
+        }
+        board.name = cleanName;
+        board.role1Name = sanitizeRoleName(role1Name, 'Performer');
+        board.role1Badge = deriveRoleBadge(board.role1Name, 'P');
+        board.role2Name = sanitizeRoleName(role2Name, 'Supervisor');
+        board.role2Badge = deriveRoleBadge(board.role2Name, 'S');
+        saveState(false);
+        renderAll();
+        showToast(`已更新班表「${cleanName}」`, 'success');
+        return true;
+      }
+
+      function deleteCustomBoard(boardId) {
+        const board = state.boards[boardId];
+        if (!board || board.builtin) return;
+        const removedName = board.name;
+        delete state.boards[boardId];
+        state.boardOrder = state.boardOrder.filter(id => id !== boardId);
+        if (state.activeBoardId === boardId) {
+          loadBoardIntoState('procedure_team');
+          scheduleHistory = [];
+          swapSource = null;
+          manualEditMode = false;
+          highlightedPersonName = '';
+        }
+        saveState(false);
+        initYearMonthSelectors();
+        renderAll();
+        showToast(`已刪除自訂班表「${removedName}」`, 'info');
       }
 
       function switchToYearMonth(nextYear, nextMonth) {
@@ -1484,6 +1811,25 @@
           const raw = localStorage.getItem(STORAGE_KEY);
           if (raw) {
             const parsed = JSON.parse(raw);
+
+            // v3 Multi-Board Workspace Storage
+            if (parsed && parsed.boards && typeof parsed.boards === 'object' && !Array.isArray(parsed.boards)) {
+              const { boards, boardOrder } = sanitizeBoardsCollection(parsed.boards, parsed.boardOrder, nextYM);
+              const activeId = (typeof parsed.activeBoardId === 'string' && boards[parsed.activeBoardId])
+                ? parsed.activeBoardId
+                : 'procedure_team';
+              state.boards = boards;
+              state.boardOrder = boardOrder;
+              state.importedCalendars = sanitizeImportedCalendars(parsed.importedCalendars);
+              state.personExtensions = sanitizePersonExtensions(parsed.personExtensions);
+              state.activeRole = parsed.activeRole === 'supervisor' ? 'supervisor' : 'performer';
+              loadBoardIntoState(activeId);
+              const savedTab = VALID_TABS.has(parsed.activeTab) ? parsed.activeTab : 'calendar';
+              state.activeTab = (savedTab === 'result' && !state.schedule) ? 'calendar' : savedTab;
+              return;
+            }
+
+            // Legacy v1/v2 Single-Workspace Migration -> seamlessly migrate into matching board
             if (parsed && parsed.rosters && Array.isArray(parsed.rosters.performer) && Array.isArray(parsed.rosters.supervisor)) {
               const savedYear = parseInt(parsed.year, 10);
               const savedMonth = parseInt(parsed.month, 10);
@@ -1498,47 +1844,79 @@
                 sanitized.schedule &&
                 (!parsed.scheduleMonthKey || parsed.scheduleMonthKey === targetMonthKey)
               );
-              const savedTab = VALID_TABS.has(parsed.activeTab) ? parsed.activeTab : 'calendar';
               const cleanMonthly = sanitizeMonthlyData(parsed.monthlyData);
-
-              state = {
-                ...state,
-                rosters: sanitized.rosters,
-                dayOverrides: sanitizeDayOverrides(parsed.dayOverrides),
-                importedCalendars: sanitizeImportedCalendars(parsed.importedCalendars),
-                options: sanitizeOptions(parsed.options),
-                year: targetYear,
-                month: targetMonth,
-                activeTab: (savedTab === 'result' && !keepSchedule) ? 'calendar' : savedTab,
-                activeRole: parsed.activeRole === 'supervisor' ? 'supervisor' : 'performer',
-                scheduleMonthKey: keepSchedule ? targetMonthKey : null,
-                schedule: keepSchedule ? sanitized.schedule : null,
-                monthlyData: cleanMonthly,
-                personExtensions: sanitizePersonExtensions(parsed.personExtensions)
-              };
-              // Seed current month into monthlyData if migrating from older storage without monthlyData
-              if (!state.monthlyData[targetMonthKey] && (state.rosters.performer.length > 0 || state.rosters.supervisor.length > 0 || state.schedule)) {
-                snapshotCurrentMonth(true);
+              if (!cleanMonthly[targetMonthKey] && (sanitized.rosters.performer.length > 0 || sanitized.rosters.supervisor.length > 0 || keepSchedule)) {
+                cleanMonthly[targetMonthKey] = {
+                  rosters: cloneRosters(sanitized.rosters, `${targetMonthKey}-`),
+                  schedule: keepSchedule ? cloneSchedule(sanitized.schedule) : null,
+                  updatedAt: Date.now()
+                };
               }
+
+              const boards = createInitialBoardsMap({ year: targetYear, month: targetMonth });
+              const boardOrder = [...BUILTIN_BOARD_IDS];
+              const legacyPreset = parsed.options?.scheduleTitlePreset;
+              const legacyCustom = sanitizeScheduleTitle(parsed.options?.customScheduleTitle || '');
+              let targetBoardId = 'procedure_team';
+              if (legacyPreset === '治療會診班') {
+                targetBoardId = 'therapy_consult';
+              } else if (legacyPreset === 'custom' && legacyCustom) {
+                const customId = 'b_migrated';
+                boards[customId] = createEmptyBoard({
+                  id: customId,
+                  name: legacyCustom,
+                  builtin: false,
+                  role1Name: 'Performer',
+                  role2Name: 'Supervisor'
+                }, { year: targetYear, month: targetMonth });
+                boardOrder.push(customId);
+                targetBoardId = customId;
+              }
+
+              boards[targetBoardId].year = targetYear;
+              boards[targetBoardId].month = targetMonth;
+              boards[targetBoardId].dayOverrides = sanitizeDayOverrides(parsed.dayOverrides);
+              boards[targetBoardId].options = sanitizeOptions(parsed.options);
+              boards[targetBoardId].monthlyData = cleanMonthly;
+
+              state.boards = boards;
+              state.boardOrder = boardOrder;
+              state.importedCalendars = sanitizeImportedCalendars(parsed.importedCalendars);
+              state.personExtensions = sanitizePersonExtensions(parsed.personExtensions);
+              state.activeRole = parsed.activeRole === 'supervisor' ? 'supervisor' : 'performer';
+              loadBoardIntoState(targetBoardId);
+              const savedTab = VALID_TABS.has(parsed.activeTab) ? parsed.activeTab : 'calendar';
+              state.activeTab = (savedTab === 'result' && !state.schedule) ? 'calendar' : savedTab;
               return;
             }
           }
         } catch (e) {
           // Ignore storage errors in restricted environments
         }
-        // Start with empty rosters on first load (no pre-populated dummy names)
-        state.year = nextYM.year;
-        state.month = nextYM.month;
-        state.rosters = { performer: [], supervisor: [] };
-        state.monthlyData = {};
+        // Start with clean built-in boards on first load
+        state.boards = createInitialBoardsMap(nextYM);
+        state.boardOrder = [...BUILTIN_BOARD_IDS];
+        state.importedCalendars = {};
+        state.personExtensions = {};
+        state.activeTab = 'calendar';
+        state.activeRole = 'performer';
+        loadBoardIntoState('procedure_team');
       }
 
       function saveState(syncCurrentMonth = true) {
-        if (syncCurrentMonth) {
-          snapshotCurrentMonth(false);
-        }
+        syncActiveBoardToMap(syncCurrentMonth);
         try {
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+          const persisted = {
+            version: 3,
+            activeBoardId: state.activeBoardId,
+            boardOrder: state.boardOrder,
+            boards: state.boards,
+            importedCalendars: state.importedCalendars,
+            personExtensions: state.personExtensions,
+            activeTab: state.activeTab,
+            activeRole: state.activeRole
+          };
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(persisted));
         } catch (e) {
           // Ignore storage quota / sandbox restrictions
         }
@@ -2273,13 +2651,66 @@
           return { ok: false, error: flowDiag.error };
         }
 
-        // Backtracking with forward checking, pinned-quota reservation & randomized urgency tie-breaking
-        const MAX_RESTARTS = 4;
+        // Score a complete assignment (lower is fairer):
+        // 1) Equal-weight day-of-week distribution across all weekdays (no extra Mon/Fri weight)
+        // 2) Even spacing across the month relative to each person's ideal shift interval
+        function scoreRoleAssignment(assignedArr) {
+          const personDays = Array.from({ length: P }, () => []);
+          const personDowCounts = Array.from({ length: P }, () => [0, 0, 0, 0, 0, 0, 0]);
+          for (let d = 0; d < W; d++) {
+            const p = assignedArr[d];
+            personDays[p].push(d);
+            personDowCounts[p][workdays[d].dow] += 1;
+          }
+          let penalty = 0;
+          for (let p = 0; p < P; p++) {
+            // Equal-weight weekday repeat penalty across all 7 days of the week
+            const dows = personDowCounts[p];
+            for (let w = 0; w < 7; w++) {
+              if (dows[w] > 1) {
+                penalty += dows[w] * (dows[w] - 1) * 2.0;
+              }
+            }
+            // Even monthly spacing penalty
+            const daysList = personDays[p];
+            const k = daysList.length;
+            if (k >= 2) {
+              const ideal = W / k;
+              for (let i = 1; i < k; i++) {
+                const gap = daysList[i] - daysList[i - 1];
+                const diff = gap - ideal;
+                penalty += (diff * diff) / Math.max(1, ideal);
+              }
+              // Gentle start/end balance so shifts don't bunch exclusively at one end of the month
+              const lead = daysList[0];
+              const tail = (W - 1) - daysList[k - 1];
+              penalty += Math.abs(lead - tail) * 0.15;
+            }
+          }
+          return penalty;
+        }
+
+        // Backtracking with forward checking, pinned-quota reservation & fairness-guided multi-sample selection
+        const MAX_RESTARTS = 8;
+        const TARGET_SAMPLES = 6;
+        const TIME_BUDGET_MS = 45;
         const NODE_LIMIT = 120000;
+        const startTime = (typeof performance !== 'undefined' && performance.now) ? performance.now() : Date.now();
+        const nowMs = () => ((typeof performance !== 'undefined' && performance.now) ? performance.now() : Date.now());
+        const idealGaps = activePeople.map(p => W / Math.max(1, p.quota));
+
+        let bestAssigned = null;
+        let bestScore = Infinity;
+        let validSamples = 0;
 
         for (let attempt = 0; attempt < MAX_RESTARTS; attempt++) {
+          if (validSamples >= TARGET_SAMPLES) break;
+          if (validSamples > 0 && (nowMs() - startTime) >= TIME_BUDGET_MS) break;
+
           const rem = activePeople.map(p => p.quota);
           const assigned = new Array(W).fill(-1);
+          const lastDay = new Array(P).fill(-1);
+          const dowCount = Array.from({ length: P }, () => [0, 0, 0, 0, 0, 0, 0]);
           let nodes = 0;
 
           function backtrack(d) {
@@ -2288,6 +2719,7 @@
 
             const prevPerson = d > 0 ? assigned[d - 1] : -1;
             const prevConsec = consecWithPrev[d];
+            const curDow = workdays[d].dow;
 
             // Gather feasible candidates for day d
             const candidates = [];
@@ -2311,25 +2743,36 @@
                 const freeCap = Math.max(1, cap - futurePinned);
                 urgency = freeRem / freeCap;
               }
+
+              // Fairness heuristic: spacing relative to ideal interval + equal-weight weekday spread
+              const ideal = idealGaps[p];
+              const spacingScore = lastDay[p] === -1
+                ? Math.min(1.5, (d + 1) / Math.max(1, ideal))
+                : Math.min(1.5, (d - lastDay[p]) / Math.max(1, ideal));
+              const dowPenalty = dowCount[p][curDow] * 0.30;
+              const priority = urgency * 1.15 + spacingScore * 0.35 - dowPenalty + Math.random() * 0.14;
+
               candidates.push({
                 p,
                 urgency,
-                rem: rem[p],
-                jitter: Math.random() * 0.08
+                priority
               });
             }
 
-            // Sort by urgency descending (must-pick first), then slight randomness for varied re-rolls
+            // Sort: forced picks (urgency >= 0.999) strictly first, then fairness-weighted priority
             candidates.sort((a, b) => {
               if (a.urgency >= 0.999 && b.urgency < 0.999) return -1;
               if (b.urgency >= 0.999 && a.urgency < 0.999) return 1;
-              return (b.urgency + b.jitter) - (a.urgency + a.jitter);
+              return b.priority - a.priority;
             });
 
             for (const cand of candidates) {
               const p = cand.p;
+              const prevLastDay = lastDay[p];
               assigned[d] = p;
               rem[p] -= 1;
+              lastDay[p] = d;
+              dowCount[p][curDow] += 1;
 
               // Forward checking: verify every person has enough quota for future pinned days and enough non-adjacent slots
               let feasible = true;
@@ -2369,6 +2812,8 @@
                 return true;
               }
 
+              dowCount[p][curDow] -= 1;
+              lastDay[p] = prevLastDay;
               rem[p] += 1;
               assigned[d] = -1;
             }
@@ -2376,12 +2821,21 @@
           }
 
           if (backtrack(0)) {
-            const mapping = {};
-            for (let d = 0; d < W; d++) {
-              mapping[workdays[d].dateStr] = activePeople[assigned[d]].id;
+            validSamples++;
+            const sc = scoreRoleAssignment(assigned);
+            if (sc < bestScore) {
+              bestScore = sc;
+              bestAssigned = assigned.slice();
             }
-            return { ok: true, mapping };
           }
+        }
+
+        if (bestAssigned) {
+          const mapping = {};
+          for (let d = 0; d < W; d++) {
+            mapping[workdays[d].dateStr] = activePeople[bestAssigned[d]].id;
+          }
+          return { ok: true, mapping };
         }
 
         return {
@@ -2400,15 +2854,17 @@
         const avoidConsec = state.options.avoidConsecutive;
         const forbidCross = state.options.forbidCrossWeekend;
         const forbidDual = state.options.forbidSameDayDualRole;
+        const role1Label = getRoleLabel('performer');
+        const role2Label = getRoleLabel('supervisor');
 
         if (!forbidDual) {
           const perfRes = solveSingleRole(workdays, state.rosters.performer, avoidConsec, forbidCross, null);
           if (!perfRes.ok) {
-            return { ok: false, role: 'Performer', ...perfRes };
+            return { ok: false, role: role1Label, ...perfRes };
           }
           const supRes = solveSingleRole(workdays, state.rosters.supervisor, avoidConsec, forbidCross, null);
           if (!supRes.ok) {
-            return { ok: false, role: 'Supervisor', ...supRes };
+            return { ok: false, role: role2Label, ...supRes };
           }
           const schedule = {};
           for (const wd of workdays) {
@@ -2448,7 +2904,7 @@
               return {
                 ok: false,
                 role: '雙角色排班',
-                error: `「${s.name}」在 ${wd.month}/${wd.day} 同時被指定必排 Performer 與 Supervisor，與「避免同日兼任」規則衝突。`
+                error: `「${s.name}」在 ${wd.month}/${wd.day} 同時被指定必排 ${role1Label} 與 ${role2Label}，與「避免同日兼任」規則衝突。`
               };
             }
             if (!supPinnedByDate[ds]) supPinnedByDate[ds] = new Set();
@@ -2459,7 +2915,7 @@
         const maxAttempts = hasDualRoleOverlap ? 8 : 1;
         let lastFail = null;
 
-        // Pass 1: Solve Performer (respecting Supervisor's hard pins), then Supervisor
+        // Pass 1: Solve Role 1 (respecting Role 2's hard pins), then Role 2
         for (let attempt = 0; attempt < maxAttempts; attempt++) {
           const perfRes = solveSingleRole(
             workdays,
@@ -2469,7 +2925,7 @@
             supPinnedByDate
           );
           if (!perfRes.ok) {
-            lastFail = { ok: false, role: 'Performer', ...perfRes };
+            lastFail = { ok: false, role: role1Label, ...perfRes };
             break;
           }
 
@@ -2495,10 +2951,10 @@
             }
             return { ok: true, schedule };
           }
-          lastFail = { ok: false, role: 'Supervisor', ...supRes };
+          lastFail = { ok: false, role: role2Label, ...supRes };
         }
 
-        // Pass 2 (Fallback when dual-role overlap exists): Solve Supervisor first, then Performer
+        // Pass 2 (Fallback when dual-role overlap exists): Solve Role 2 first, then Role 1
         if (hasDualRoleOverlap) {
           for (let attempt = 0; attempt < maxAttempts; attempt++) {
             const supRes = solveSingleRole(
@@ -2534,7 +2990,7 @@
               }
               return { ok: true, schedule };
             }
-            lastFail = { ok: false, role: 'Performer', ...perfRes };
+            lastFail = { ok: false, role: role1Label, ...perfRes };
           }
         }
 
@@ -2708,13 +3164,56 @@
         }
       }
 
+      function renderBoardSwitcherList() {
+        const listEl = document.getElementById('board-switcher-list');
+        if (!listEl) return;
+        const activeId = state.activeBoardId;
+        listEl.innerHTML = state.boardOrder
+          .filter(id => Boolean(state.boards[id]))
+          .map(id => {
+            const b = state.boards[id];
+            const isActive = id === activeId;
+            const safeId = escapeHtml(id);
+            const editActions = b.builtin
+              ? ''
+              : `
+                <div class="flex shrink-0 items-center gap-0.5">
+                  <button type="button" data-edit-board="${safeId}" title="編輯班表名稱與職位" aria-label="編輯 ${escapeHtml(b.name)}"
+                    class="rounded p-1 text-slate-400 transition hover:bg-slate-200/70 hover:text-slate-700">
+                    <i data-lucide="pencil" class="h-3.5 w-3.5"></i>
+                  </button>
+                  <button type="button" data-delete-board="${safeId}" title="刪除自訂班表" aria-label="刪除 ${escapeHtml(b.name)}"
+                    class="rounded p-1 text-slate-400 transition hover:bg-rose-100 hover:text-rose-600">
+                    <i data-lucide="trash-2" class="h-3.5 w-3.5"></i>
+                  </button>
+                </div>
+              `;
+            return `
+              <div class="flex items-center gap-1 rounded-lg px-2 py-1.5 transition ${isActive ? 'bg-[#1d2945]/8' : 'hover:bg-slate-50'}">
+                <button type="button" data-switch-board="${safeId}" role="menuitemradio" aria-checked="${isActive ? 'true' : 'false'}"
+                  class="flex min-w-0 flex-1 items-center gap-2 text-left">
+                  <span class="flex h-4 w-4 shrink-0 items-center justify-center ${isActive ? 'text-[#1d2945]' : 'text-transparent'}">
+                    <i data-lucide="check" class="h-3.5 w-3.5"></i>
+                  </span>
+                  <span class="min-w-0 flex-1">
+                    <span class="block truncate text-xs ${isActive ? 'font-extrabold text-[#1d2945]' : 'font-bold text-slate-800'}">${escapeHtml(b.name)}</span>
+                    <span class="block truncate text-[11px] text-slate-500">${escapeHtml(b.role1Name)} / ${escapeHtml(b.role2Name)}</span>
+                  </span>
+                </button>
+                ${editActions}
+              </div>
+            `;
+          }).join('');
+      }
+
       function renderHeaderAndNav() {
+        const board = getActiveBoard();
+        document.getElementById('header-active-board-name').textContent = board.name;
+        document.getElementById('header-role-subtitle').textContent = `${board.role1Name} & ${board.role2Name}`;
+        renderBoardSwitcherList();
+
         const days = getMonthDays(state.year, state.month);
         const workdays = days.filter(d => d.type === 'weekday').length;
-        const holidays = days.length - workdays;
-
-        document.getElementById('header-month-summary').innerHTML =
-          `<span>平日 <strong>${workdays}</strong> 天</span><span class="text-slate-300">|</span><span>假日 <strong>${holidays}</strong> 天</span>`;
 
         // Tab active states
         document.querySelectorAll('[data-tab]').forEach(btn => {
@@ -2742,29 +3241,7 @@
         resBadge.classList.toggle('hidden', !state.schedule);
       }
 
-      function renderScheduleTitleControl() {
-        const preset = (state.options.scheduleTitlePreset === 'custom' || SCHEDULE_TITLE_PRESETS.includes(state.options.scheduleTitlePreset))
-          ? state.options.scheduleTitlePreset
-          : SCHEDULE_TITLE_PRESETS[0];
-        document.querySelectorAll('[data-title-preset]').forEach(btn => {
-          const isActive = btn.getAttribute('data-title-preset') === preset;
-          btn.setAttribute('aria-checked', isActive ? 'true' : 'false');
-        });
-        const customWrap = document.getElementById('custom-title-wrap');
-        const customInput = document.getElementById('custom-title-input');
-        const hintEl = document.getElementById('custom-title-security-hint');
-        customWrap.classList.toggle('hidden', preset !== 'custom');
-        if (preset !== 'custom') {
-          hintEl.classList.add('hidden');
-        }
-        if (document.activeElement !== customInput) {
-          customInput.value = state.options.customScheduleTitle || '';
-        }
-        document.getElementById('schedule-title-preview').textContent = getScheduleBulletinTitle();
-      }
-
       function renderCalendarStep() {
-        renderScheduleTitleControl();
         const days = getMonthDays(state.year, state.month);
         const workdays = days.filter(d => d.type === 'weekday');
         const holidays = days.filter(d => d.type === 'holiday');
@@ -2790,9 +3267,9 @@
           const tags = importedYearsList.map(y =>
             `<span class="inline-flex items-center gap-1 rounded-full border border-slate-200 bg-slate-100 px-2 py-0.5 text-[11px] font-semibold text-slate-700">${y}年已匯入<button type="button" data-remove-imported-year="${y}" aria-label="移除 ${y} 年匯入資料" class="text-slate-400 hover:text-rose-600">&times;</button></span>`
           ).join('');
-          importedSummaryEl.innerHTML = `<span>內建 2026／2027 公告｜已匯入：</span>${tags}`;
+          importedSummaryEl.innerHTML = `<span>已匯入：</span>${tags}`;
         } else {
-          importedSummaryEl.textContent = '資料來源：行政院人事行政總處 115／116 年辦公日曆表（可匯入政府資料開放平臺資料集 14718 CSV／JSON）';
+          importedSummaryEl.innerHTML = '';
         }
 
         document.getElementById('stat-total-days').textContent = String(days.length);
@@ -2844,8 +3321,13 @@
         const workdays = getWorkdays();
         const target = workdays.length;
         const role = state.activeRole;
-        const roleLabel = role === 'performer' ? 'Performer' : 'Supervisor';
+        const role1Label = getRoleLabel('performer');
+        const role2Label = getRoleLabel('supervisor');
+        const roleLabel = getRoleLabel(role);
         const list = state.rosters[role];
+
+        document.getElementById('tab-label-performer').textContent = `${role1Label} 名單`;
+        document.getElementById('tab-label-supervisor').textContent = `${role2Label} 名單`;
 
         // Sub-tab states & badges
         for (const r of ['performer', 'supervisor']) {
@@ -2862,8 +3344,7 @@
         }
 
         document.getElementById('paste-section-title').textContent = `批次匯入 ${roleLabel} 名單與日期條件`;
-        document.getElementById('roster-list-title').textContent = `${roleLabel} 人員與本月排班變數（共 ${list.length} 人）`;
-        document.getElementById('roster-target-workdays').textContent = String(target);
+        document.getElementById('roster-list-title').textContent = `${roleLabel} 名單（共 ${list.length} 人）`;
 
         const activeList = list.filter(p => p.active);
         const totalQuota = activeList.reduce((s, p) => s + p.quota, 0);
@@ -2887,7 +3368,7 @@
         if (list.length === 0) {
           container.innerHTML = `
             <div class="p-8 text-center text-sm text-slate-500">
-              尚未建立 ${roleLabel} 名單。請在上方文字框貼上名單，或於快速新增列輸入姓名。
+              尚未建立 ${roleLabel} 名單，請於上方批次貼上或點下方「新增」加入。
             </div>
           `;
           return;
@@ -2947,9 +3428,6 @@
                   <input type="text" data-person-name="${safeId}" value="${escapeHtml(person.name)}"
                     aria-label="人員姓名"
                     class="w-full rounded border border-transparent bg-transparent px-1 py-0.5 text-sm font-bold text-slate-900 hover:border-slate-200 focus:border-[#1d2945] focus:bg-white focus:outline-none" />
-                  <div class="px-1 text-[11px] ${person.active ? 'text-emerald-600' : 'text-slate-400'}">
-                    ${person.active ? '參與本月排班' : '本月不參與'}
-                  </div>
                 </div>
               </div>
 
@@ -2993,6 +3471,9 @@
       function renderGenerateStep() {
         const workdays = getWorkdays();
         const target = workdays.length;
+        const role1Label = getRoleLabel('performer');
+        const role2Label = getRoleLabel('supervisor');
+        document.getElementById('opt-dual-role-label').textContent = `避免同日兼任 ${role1Label} 與 ${role2Label}`;
         const checks = [];
 
         checks.push({
@@ -3001,7 +3482,7 @@
           detail: target > 0 ? `${state.year} 年 ${state.month} 月共有 ${target} 個平日需要排班。` : '目前沒有標記為「平日」的日期，請先回步驟 1 設定。'
         });
 
-        for (const [role, label] of [['performer', 'Performer'], ['supervisor', 'Supervisor']]) {
+        for (const [role, label] of [['performer', role1Label], ['supervisor', role2Label]]) {
           const active = state.rosters[role].filter(p => p.active);
           const sum = active.reduce((s, p) => s + p.quota, 0);
           const ok = target > 0 && active.length > 0 && sum === target;
@@ -3020,7 +3501,7 @@
         const monthPrefix = `${state.year}-${pad2(state.month)}-`;
         const workdaySet = new Set(workdays.map(w => w.dateStr));
         const capacityErrors = [];
-        for (const [role, label] of [['performer', 'Performer'], ['supervisor', 'Supervisor']]) {
+        for (const [role, label] of [['performer', role1Label], ['supervisor', role2Label]]) {
           let roleHasSingleOverflow = false;
           for (const p of state.rosters[role]) {
             if (!p.active || p.quota <= 0) continue;
@@ -3111,10 +3592,46 @@
       function renderResultStep() {
         const emptyEl = document.getElementById('result-empty-state');
         const contentEl = document.getElementById('result-content');
+        const role1Label = getRoleLabel('performer');
+        const role2Label = getRoleLabel('supervisor');
+        const role1Badge = getRoleBadge('performer');
+        const role2Badge = getRoleBadge('supervisor');
         const bulletinTitle = getScheduleBulletinTitle();
         document.getElementById('result-title').textContent = bulletinTitle;
-        document.getElementById('print-heading').textContent = `${bulletinTitle}（Performer & Supervisor）`;
-        const isTherapyPreset = state.options.scheduleTitlePreset === '治療會診班';
+
+        // Smart legend pills: avoid "F1 F1" duplication when badge === label
+        const r1Same = role1Badge === role1Label;
+        const r2Same = role2Badge === role2Label;
+        document.getElementById('legend-dot-performer').classList.toggle('hidden', !r1Same);
+        const legBadgeP = document.getElementById('legend-badge-performer');
+        legBadgeP.textContent = role1Badge;
+        legBadgeP.className = r1Same
+          ? 'text-xs font-bold text-[#21455f]'
+          : 'flex h-4 min-w-[16px] items-center justify-center rounded-full bg-[#33658a] px-1 text-[10px] font-extrabold text-white';
+        const legLabelP = document.getElementById('legend-label-performer');
+        legLabelP.textContent = role1Label;
+        legLabelP.classList.toggle('hidden', r1Same);
+
+        document.getElementById('legend-dot-supervisor').classList.toggle('hidden', !r2Same);
+        const legBadgeS = document.getElementById('legend-badge-supervisor');
+        legBadgeS.textContent = role2Badge;
+        legBadgeS.className = r2Same
+          ? 'text-xs font-bold text-[#3f5026]'
+          : 'flex h-4 min-w-[16px] items-center justify-center rounded-full bg-[#758e4f] px-1 text-[10px] font-bold text-white';
+        const legLabelS = document.getElementById('legend-label-supervisor');
+        legLabelS.textContent = role2Label;
+        legLabelS.classList.toggle('hidden', r2Same);
+
+        // Mirror clean legend for A4 print header (strip IDs to avoid duplicate DOM IDs)
+        document.getElementById('print-legend-pills').innerHTML =
+          document.getElementById('result-legend-pills').innerHTML.replace(/\sid="[^"]+"/g, '');
+
+        document.getElementById('th-role-performer').textContent = role1Label;
+        document.getElementById('th-role-supervisor').textContent = role2Label;
+        document.getElementById('stats-title-performer').textContent = `${role1Label} 班數與規則檢核`;
+        document.getElementById('stats-title-supervisor').textContent = `${role2Label} 班數與規則檢核`;
+
+        const isTherapyPreset = isTherapyBoard();
         const therapySlot = document.getElementById('therapy-action-slot');
         therapySlot.classList.toggle('hidden', !isTherapyPreset);
         therapySlot.classList.toggle('inline-flex', isTherapyPreset);
@@ -3133,49 +3650,41 @@
         });
         document.getElementById('result-calendar-view').classList.toggle('hidden', viewMode !== 'calendar');
         document.getElementById('result-table-view').classList.toggle('hidden', viewMode !== 'table');
-        document.getElementById('print-heading-wrap').classList.toggle('print-only', viewMode === 'table');
         document.getElementById('result-highlight-wrap').classList.toggle('hidden', viewMode !== 'calendar' || manualEditMode);
-        document.getElementById('bulletin-heading').textContent = bulletinTitle;
 
-        const TOGGLE_ON_CLASS = 'inline-flex items-center gap-1.5 rounded-lg border border-[#1d2945] bg-[#1d2945] px-3 py-1.5 text-xs font-semibold text-white shadow-sm transition hover:bg-[#152036]';
-        const TOGGLE_OFF_CLASS = 'inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-50';
+        const TOGGLE_ON_CLASS = 'inline-flex items-center gap-1.5 rounded-lg border border-[#1d2945] bg-[#1d2945] px-2.5 py-1 text-xs font-semibold text-white shadow-sm transition hover:bg-[#152036]';
+        const TOGGLE_OFF_CLASS = 'inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-xs font-semibold text-slate-700 transition hover:bg-slate-50';
 
         // Mode toggle 1: Manual Edit (calendar view)
         const editToggleBtn = document.getElementById('btn-toggle-manual-edit');
         const editToggleLabel = document.getElementById('manual-edit-btn-label');
         editToggleBtn.className = manualEditMode ? TOGGLE_ON_CLASS : TOGGLE_OFF_CLASS;
         editToggleBtn.setAttribute('aria-pressed', manualEditMode ? 'true' : 'false');
-        editToggleLabel.textContent = manualEditMode ? '手動調整中（完成）' : '手動調整';
+        editToggleLabel.textContent = manualEditMode ? '完成調整' : '手動調整';
         if (viewMode !== 'calendar') editToggleBtn.classList.add('hidden');
 
-        // Mode toggle 2: Show Full Month incl. Holidays (table view) — exact same grammar & slot
+        // Mode toggle 2: Show Full Month incl. Holidays (table view)
         const holToggleBtn = document.getElementById('btn-toggle-show-holidays');
         const holToggleLabel = document.getElementById('show-holidays-btn-label');
         const showHol = Boolean(state.options.showHolidaysInResult);
         holToggleBtn.className = showHol ? TOGGLE_ON_CLASS : TOGGLE_OFF_CLASS;
         holToggleBtn.setAttribute('aria-pressed', showHol ? 'true' : 'false');
-        holToggleLabel.textContent = '顯示全月（含假日）';
+        holToggleLabel.textContent = '含假日';
         if (viewMode !== 'table') holToggleBtn.classList.add('hidden');
 
         const undoBtn = document.getElementById('btn-undo-schedule');
         undoBtn.disabled = scheduleHistory.length === 0;
 
+        // Only show swap banner when actively picking a second date to swap (no idle instruction prose)
         const editBanner = document.getElementById('manual-edit-banner');
         const editBannerText = document.getElementById('manual-edit-banner-text');
-        const cancelSwapBtn = document.getElementById('btn-cancel-swap');
-        if (viewMode === 'calendar' && manualEditMode) {
+        if (viewMode === 'calendar' && manualEditMode && swapSource) {
           editBanner.classList.remove('hidden');
-          if (swapSource) {
-            const roleLabel = swapSource.role === 'performer' ? 'Performer' : 'Supervisor';
-            const srcId = state.schedule[swapSource.dateStr]?.[swapSource.role === 'performer' ? 'performerId' : 'supervisorId'];
-            const srcPerson = state.rosters[swapSource.role].find(p => p.id === srcId);
-            const dayNum = parseInt(swapSource.dateStr.slice(-2), 10);
-            editBannerText.textContent = `已選取 ${state.month}/${dayNum} 的 ${roleLabel}（${srcPerson ? srcPerson.name : '未指派'}），請再點選另一天的「⇄」進行對調換班。`;
-            cancelSwapBtn.classList.remove('hidden');
-          } else {
-            editBannerText.textContent = '手動調整模式已開啟：可直接在月曆格下拉選單更改人選，或點選兩個日期的「⇄」按鈕一鍵對調換班（兩人班數維持不變）。';
-            cancelSwapBtn.classList.add('hidden');
-          }
+          const roleLabel = getRoleLabel(swapSource.role);
+          const srcId = state.schedule[swapSource.dateStr]?.[swapSource.role === 'performer' ? 'performerId' : 'supervisorId'];
+          const srcPerson = state.rosters[swapSource.role].find(p => p.id === srcId);
+          const dayNum = parseInt(swapSource.dateStr.slice(-2), 10);
+          editBannerText.textContent = `已選取 ${state.month}/${dayNum} 的 ${roleLabel}（${srcPerson ? srcPerson.name : '未指派'}）— 點選另一天的「⇄」即可對調`;
         } else {
           editBanner.classList.add('hidden');
         }
@@ -3184,20 +3693,70 @@
         const evalRes = evaluateSchedule();
         const conflictEl = document.getElementById('result-conflict-summary');
         if (evalRes.totalConflicts === 0) {
-          conflictEl.innerHTML = '<span class="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-2.5 py-1 text-emerald-800">✓ 所有班數、禁排日與不連班條件皆已滿足</span>';
+          conflictEl.innerHTML = '<span class="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-2.5 py-0.5 text-emerald-800">✓ 條件皆已滿足</span>';
         } else {
-          conflictEl.innerHTML = `<span class="inline-flex items-center gap-1 rounded-full bg-rose-100 px-2.5 py-1 text-rose-700">⚠ 偵測到 ${evalRes.totalConflicts} 項衝突（請查看下方標紅處）</span>`;
+          conflictEl.innerHTML = `<span class="inline-flex items-center gap-1 rounded-full bg-rose-100 px-2.5 py-0.5 text-rose-700">⚠ ${evalRes.totalConflicts} 項衝突</span>`;
         }
 
         const activePerformers = state.rosters.performer.filter(p => p.active);
         const activeSupervisors = state.rosters.supervisor.filter(p => p.active);
+        const workdays = days.filter(d => d.type === 'weekday');
+        const workdayIdxByDate = new Map(workdays.map((wd, idx) => [wd.dateStr, idx]));
+        const perfById = Object.fromEntries(state.rosters.performer.map(p => [p.id, p.name]));
+        const supById = Object.fromEntries(state.rosters.supervisor.map(p => [p.id, p.name]));
+
+        function buildCandidateOptionLabel(role, person, dateStr, currentId) {
+          if (person.id === currentId) return person.name;
+          const warnings = [];
+          if ((person.unavailable || []).includes(dateStr)) {
+            warnings.push('禁排');
+          }
+          const dIdx = workdayIdxByDate.get(dateStr);
+          if (state.options.avoidConsecutive && dIdx !== undefined) {
+            const roleKey = role === 'performer' ? 'performerId' : 'supervisorId';
+            const prevWd = dIdx > 0 ? workdays[dIdx - 1] : null;
+            const nextWd = dIdx + 1 < workdays.length ? workdays[dIdx + 1] : null;
+            const hitPrev = prevWd &&
+              state.schedule[prevWd.dateStr]?.[roleKey] === person.id &&
+              isConsecutiveDays(prevWd, workdays[dIdx], true, state.options.forbidCrossWeekend);
+            const hitNext = nextWd &&
+              state.schedule[nextWd.dateStr]?.[roleKey] === person.id &&
+              isConsecutiveDays(workdays[dIdx], nextWd, true, state.options.forbidCrossWeekend);
+            if (hitPrev || hitNext) {
+              warnings.push('會連班');
+            }
+          }
+          if (state.options.forbidSameDayDualRole) {
+            const otherId = state.schedule[dateStr]?.[role === 'performer' ? 'supervisorId' : 'performerId'];
+            const otherName = role === 'performer' ? supById[otherId] : perfById[otherId];
+            if (otherName && otherName === person.name) {
+              warnings.push('同日兼任');
+            }
+          }
+          if (warnings.length > 0) {
+            return `${person.name}（⚠ ${warnings.join('、')}）`;
+          }
+          const st = evalRes.stats[role][person.id];
+          if (st) {
+            const diff = st.actual - person.quota;
+            if (diff < 0) return `${person.name}（尚缺 ${Math.abs(diff)} 班）`;
+            if (diff === 0) return `${person.name}（已滿班）`;
+            return `${person.name}（已超 +${diff} 班）`;
+          }
+          return person.name;
+        }
+
+        function buildRoleOptionsHtml(role, dateStr, currentId) {
+          const pool = role === 'performer' ? activePerformers : activeSupervisors;
+          return pool.map(p => {
+            const label = buildCandidateOptionLabel(role, p, dateStr, currentId);
+            return `<option value="${escapeHtml(p.id)}" ${p.id === currentId ? 'selected' : ''}>${escapeHtml(label)}</option>`;
+          }).join('');
+        }
 
         function buildSelect(role, dateStr, currentId, issues) {
-          const pool = role === 'performer' ? activePerformers : activeSupervisors;
           const hasIssue = issues && issues.length > 0;
-          const opts = pool.map(p =>
-            `<option value="${escapeHtml(p.id)}" ${p.id === currentId ? 'selected' : ''}>${escapeHtml(p.name)}</option>`
-          ).join('');
+          const opts = buildRoleOptionsHtml(role, dateStr, currentId);
           const issueTag = hasIssue
             ? `<div class="mt-0.5 text-[11px] font-semibold text-rose-600">${escapeHtml(issues.join('、'))}</div>`
             : '';
@@ -3205,7 +3764,7 @@
           return `
             <div class="no-print">
               <select data-edit-assign="${dateStr}|${role}"
-                class="w-full max-w-[180px] rounded-lg border px-2.5 py-1 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-[#1d2945]/20 ${hasIssue ? 'border-rose-400 bg-rose-50 text-rose-800' : 'border-slate-200 bg-white text-slate-800'}">
+                class="w-full max-w-[220px] rounded-lg border px-2.5 py-1 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-[#1d2945]/20 ${hasIssue ? 'border-rose-400 bg-rose-50 text-rose-800' : 'border-slate-200 bg-white text-slate-800'}">
                 <option value="">— 未指派 —</option>
                 ${opts}
               </select>
@@ -3259,12 +3818,10 @@
         if (highlightedPersonName && !allNamesSet.has(highlightedPersonName)) {
           highlightedPersonName = '';
         }
-        hlSelect.innerHTML = '<option value="">全部顯示</option>' +
-          allNames.map(n => `<option value="${escapeHtml(n)}" ${n === highlightedPersonName ? 'selected' : ''}>${escapeHtml(n)}</option>`).join('');
+        hlSelect.innerHTML = '<option value="">高亮：全部</option>' +
+          allNames.map(n => `<option value="${escapeHtml(n)}" ${n === highlightedPersonName ? 'selected' : ''}>高亮：${escapeHtml(n)}</option>`).join('');
 
         // Render Visual Calendar Bulletin Grid
-        const perfById = Object.fromEntries(state.rosters.performer.map(p => [p.id, p.name]));
-        const supById = Object.fromEntries(state.rosters.supervisor.map(p => [p.id, p.name]));
         const calGrid = document.getElementById('result-calendar-grid');
         let calHtml = '';
         for (let i = 0; i < days[0].dow; i++) {
@@ -3305,31 +3862,31 @@
                 </div>
                 <div class="mt-1 space-y-1">
                   ${manualEditMode ? (() => {
-                    const pOpts = activePerformers.map(p => `<option value="${escapeHtml(p.id)}" ${p.id === entry.performerId ? 'selected' : ''}>${escapeHtml(p.name)}</option>`).join('');
-                    const sOpts = activeSupervisors.map(p => `<option value="${escapeHtml(p.id)}" ${p.id === entry.supervisorId ? 'selected' : ''}>${escapeHtml(p.name)}</option>`).join('');
+                    const pOpts = buildRoleOptionsHtml('performer', d.dateStr, entry.performerId);
+                    const sOpts = buildRoleOptionsHtml('supervisor', d.dateStr, entry.supervisorId);
                     const pSwapSelected = swapSource && swapSource.dateStr === d.dateStr && swapSource.role === 'performer';
                     const sSwapSelected = swapSource && swapSource.dateStr === d.dateStr && swapSource.role === 'supervisor';
                     const pHasIssue = issues.performer.length > 0;
                     const sHasIssue = issues.supervisor.length > 0;
                     return `
                       <div class="flex items-center gap-1 rounded-md border px-1 py-0.5 ${pSwapSelected ? 'border-amber-500 bg-amber-50 ring-2 ring-amber-300' : pHasIssue ? 'border-rose-400 bg-rose-50' : 'border-[#c2d6e4] bg-[#edf3f7]'}">
-                        <span class="shrink-0 rounded bg-[#33658a] px-1 text-[9px] font-extrabold text-white">P</span>
-                        <select data-edit-assign="${d.dateStr}|performer" aria-label="${d.dateStr} Performer"
+                        <span class="shrink-0 rounded bg-[#33658a] px-1 text-[9px] font-extrabold text-white">${escapeHtml(role1Badge)}</span>
+                        <select data-edit-assign="${d.dateStr}|performer" aria-label="${d.dateStr} ${escapeHtml(role1Label)}"
                           class="min-w-0 flex-1 bg-transparent text-[11px] font-bold text-[#21455f] focus:outline-none">
                           <option value="">—</option>
                           ${pOpts}
                         </select>
-                        <button type="button" data-swap-slot="${d.dateStr}|performer" title="與其他日期對調 Performer"
+                        <button type="button" data-swap-slot="${d.dateStr}|performer" title="與其他日期對調 ${escapeHtml(role1Label)}"
                           class="no-print shrink-0 rounded px-1 text-[11px] font-bold transition ${pSwapSelected ? 'bg-amber-500 text-white' : 'text-[#33658a] hover:bg-[#d2e2ee] hover:text-[#173449]'}">⇄</button>
                       </div>
                       <div class="flex items-center gap-1 rounded-md border px-1 py-0.5 ${sSwapSelected ? 'border-amber-500 bg-amber-50 ring-2 ring-amber-300' : sHasIssue ? 'border-rose-400 bg-rose-50' : 'border-[#ced9bd] bg-[#f2f5ed]'}">
-                        <span class="shrink-0 rounded bg-[#758e4f] px-1 text-[9px] font-bold text-white">S</span>
-                        <select data-edit-assign="${d.dateStr}|supervisor" aria-label="${d.dateStr} Supervisor"
+                        <span class="shrink-0 rounded bg-[#758e4f] px-1 text-[9px] font-bold text-white">${escapeHtml(role2Badge)}</span>
+                        <select data-edit-assign="${d.dateStr}|supervisor" aria-label="${d.dateStr} ${escapeHtml(role2Label)}"
                           class="min-w-0 flex-1 bg-transparent text-[11px] font-bold text-[#3f5026] focus:outline-none">
                           <option value="">—</option>
                           ${sOpts}
                         </select>
-                        <button type="button" data-swap-slot="${d.dateStr}|supervisor" title="與其他日期對調 Supervisor"
+                        <button type="button" data-swap-slot="${d.dateStr}|supervisor" title="與其他日期對調 ${escapeHtml(role2Label)}"
                           class="no-print shrink-0 rounded px-1 text-[11px] font-bold transition ${sSwapSelected ? 'bg-amber-500 text-white' : 'text-[#5c733a] hover:bg-[#dae3cb] hover:text-[#2e3b1b]'}">⇄</button>
                       </div>
                     `;
@@ -3340,7 +3897,7 @@
                           ? 'bg-[#33658a] text-white shadow-sm'
                           : 'bg-[#edf3f7] text-[#21455f] hover:bg-[#e1ecf4]'
                       }">
-                      <span class="shrink-0 rounded px-1 text-[9px] font-extrabold ${matchP ? 'bg-white/20 text-white' : 'bg-[#33658a] text-white'}">P</span>
+                      <span class="shrink-0 rounded px-1 text-[9px] font-extrabold ${matchP ? 'bg-white/20 text-white' : 'bg-[#33658a] text-white'}">${escapeHtml(role1Badge)}</span>
                       <span class="truncate">${escapeHtml(pName)}</span>
                     </button>
                     <button type="button" data-highlight-name="${escapeHtml(sName)}"
@@ -3349,7 +3906,7 @@
                           ? 'bg-[#758e4f] text-white shadow-sm'
                           : 'bg-[#f2f5ed] text-[#3f5026] hover:bg-[#e6ecdc]'
                       }">
-                      <span class="shrink-0 rounded px-1 text-[9px] font-bold ${matchS ? 'bg-white/20 text-white' : 'bg-[#758e4f] text-white'}">S</span>
+                      <span class="shrink-0 rounded px-1 text-[9px] font-bold ${matchS ? 'bg-white/20 text-white' : 'bg-[#758e4f] text-white'}">${escapeHtml(role2Badge)}</span>
                       <span class="truncate">${escapeHtml(sName)}</span>
                     </button>
                   `}
@@ -3389,8 +3946,8 @@
           const dimmed = highlightedPersonName && !matchP && !matchS;
 
           if (manualEditMode) {
-            const pOpts = activePerformers.map(p => `<option value="${escapeHtml(p.id)}" ${p.id === entry.performerId ? 'selected' : ''}>${escapeHtml(p.name)}</option>`).join('');
-            const sOpts = activeSupervisors.map(p => `<option value="${escapeHtml(p.id)}" ${p.id === entry.supervisorId ? 'selected' : ''}>${escapeHtml(p.name)}</option>`).join('');
+            const pOpts = buildRoleOptionsHtml('performer', d.dateStr, entry.performerId);
+            const sOpts = buildRoleOptionsHtml('supervisor', d.dateStr, entry.supervisorId);
             const pSwapSel = swapSource && swapSource.dateStr === d.dateStr && swapSource.role === 'performer';
             const sSwapSel = swapSource && swapSource.dateStr === d.dateStr && swapSource.role === 'supervisor';
             mobileHtml += `
@@ -3404,8 +3961,8 @@
                 </div>
                 <div class="space-y-2">
                   <div class="flex items-center gap-2 rounded-lg border px-2.5 py-1.5 ${pSwapSel ? 'border-amber-500 bg-amber-50 ring-2 ring-amber-300' : 'border-[#c2d6e4] bg-[#edf3f7]'}">
-                    <span class="shrink-0 rounded bg-[#33658a] px-1.5 py-0.5 text-[10px] font-extrabold text-white">Performer</span>
-                    <select data-edit-assign="${d.dateStr}|performer" aria-label="${d.dateStr} Performer"
+                    <span class="shrink-0 rounded bg-[#33658a] px-1.5 py-0.5 text-[10px] font-extrabold text-white">${escapeHtml(role1Label)}</span>
+                    <select data-edit-assign="${d.dateStr}|performer" aria-label="${d.dateStr} ${escapeHtml(role1Label)}"
                       class="min-w-0 flex-1 bg-transparent text-sm font-bold text-[#21455f] focus:outline-none">
                       <option value="">—</option>${pOpts}
                     </select>
@@ -3413,8 +3970,8 @@
                       class="shrink-0 rounded-md px-2 py-1 text-xs font-bold ${pSwapSel ? 'bg-amber-500 text-white' : 'bg-white text-[#21455f] border border-[#c2d6e4]'}">⇄ 對調</button>
                   </div>
                   <div class="flex items-center gap-2 rounded-lg border px-2.5 py-1.5 ${sSwapSel ? 'border-amber-500 bg-amber-50 ring-2 ring-amber-300' : 'border-[#ced9bd] bg-[#f2f5ed]'}">
-                    <span class="shrink-0 rounded bg-[#758e4f] px-1.5 py-0.5 text-[10px] font-bold text-white">Supervisor</span>
-                    <select data-edit-assign="${d.dateStr}|supervisor" aria-label="${d.dateStr} Supervisor"
+                    <span class="shrink-0 rounded bg-[#758e4f] px-1.5 py-0.5 text-[10px] font-bold text-white">${escapeHtml(role2Label)}</span>
+                    <select data-edit-assign="${d.dateStr}|supervisor" aria-label="${d.dateStr} ${escapeHtml(role2Label)}"
                       class="min-w-0 flex-1 bg-transparent text-sm font-bold text-[#3f5026] focus:outline-none">
                       <option value="">—</option>${sOpts}
                     </select>
@@ -3442,14 +3999,14 @@
                     class="flex flex-col rounded-lg border px-2.5 py-1.5 text-left transition ${
                       matchP ? 'border-[#33658a] bg-[#33658a] text-white' : 'border-[#c2d6e4] bg-[#edf3f7] text-[#21455f] hover:bg-[#e1ecf4]'
                     }">
-                    <span class="text-[10px] font-semibold opacity-75">Performer</span>
+                    <span class="text-[10px] font-semibold opacity-75">${escapeHtml(role1Label)}</span>
                     <span class="text-sm font-bold leading-snug break-words">${escapeHtml(pName)}</span>
                   </button>
                   <button type="button" data-highlight-name="${escapeHtml(sName)}"
                     class="flex flex-col rounded-lg border px-2.5 py-1.5 text-left transition ${
                       matchS ? 'border-[#758e4f] bg-[#758e4f] text-white' : 'border-[#ced9bd] bg-[#f2f5ed] text-[#3f5026] hover:bg-[#e6ecdc]'
                     }">
-                    <span class="text-[10px] font-semibold opacity-75">Supervisor</span>
+                    <span class="text-[10px] font-semibold opacity-75">${escapeHtml(role2Label)}</span>
                     <span class="text-sm font-bold leading-snug break-words">${escapeHtml(sName)}</span>
                   </button>
                 </div>
@@ -3492,7 +4049,7 @@
         const person = state.rosters[modalTarget.role].find(p => p.id === modalTarget.personId);
         if (!person) return;
 
-        const roleLabel = modalTarget.role === 'performer' ? 'Performer' : 'Supervisor';
+        const roleLabel = getRoleLabel(modalTarget.role);
         document.getElementById('modal-person-title').textContent = `${person.name}（${roleLabel}）— ${state.year}年${state.month}月日期條件`;
 
         const days = getMonthDays(state.year, state.month);
@@ -3563,7 +4120,7 @@
         if (includeTitleRow) {
           rows.push([neutralizeSpreadsheetCell(getScheduleBulletinTitle())]);
         }
-        rows.push(['日期', '星期', '假別', 'Performer', 'Supervisor']);
+        rows.push(['日期', '星期', '假別', getRoleLabel('performer'), getRoleLabel('supervisor')]);
 
         for (const d of days) {
           if (d.type === 'holiday' && !state.options.showHolidaysInResult) continue;
@@ -3765,18 +4322,32 @@
         ctx.fillStyle = '#1d2945';
         ctx.fillRect(0, 0, width, 6);
 
+        const role1Label = getRoleLabel('performer');
+        const role2Label = getRoleLabel('supervisor');
+        const role1Badge = getRoleBadge('performer');
+        const role2Badge = getRoleBadge('supervisor');
+
+        // Legend pills on top-right (#33658a = Role 1, #758e4f = Role 2)
+        const legY = pad + 18;
+        const leg1Text = role1Badge === role1Label ? role1Label : `${role1Badge}  ${role1Label}`;
+        const leg2Text = role2Badge === role2Label ? role2Label : `${role2Badge}  ${role2Label}`;
+        ctx.font = `700 14px ${fontSans}`;
+        const leg1W = Math.min(200, Math.max(92, Math.ceil(ctx.measureText(leg1Text).width) + 28));
+        const leg2W = Math.min(200, Math.max(92, Math.ceil(ctx.measureText(leg2Text).width) + 28));
+        const legGap = 10;
+        const leg2X = width - pad - leg2W;
+        const leg1X = leg2X - legGap - leg1W;
+
         // Header Title & Subtitle
         ctx.fillStyle = '#0f172a';
-        drawFitText(getScheduleBulletinTitle(), pad, pad + 36, width - pad * 2 - 296, 28, 800);
+        drawFitText(getScheduleBulletinTitle(), pad, pad + 36, Math.max(200, leg1X - pad - 16), 28, 800);
 
         const totalWorkdays = days.filter(d => d.type === 'weekday').length;
         ctx.fillStyle = '#64748b';
         ctx.font = `600 14px ${fontSans}`;
         ctx.fillText(`本月排班日共 ${totalWorkdays} 天${hasWeekendWork ? '' : '（週一至週五，週末休假）'}`, pad, pad + 62);
 
-        // Legend pills on top-right (#33658a = Performer, #758e4f = Supervisor)
-        const legY = pad + 18;
-        drawRoundedRect(ctx, width - pad - 280, legY, 132, 34, 17);
+        drawRoundedRect(ctx, leg1X, legY, leg1W, 34, 17);
         ctx.fillStyle = '#edf3f7';
         ctx.fill();
         ctx.strokeStyle = '#c2d6e4';
@@ -3784,15 +4355,17 @@
         ctx.stroke();
         ctx.fillStyle = '#21455f';
         ctx.font = `700 14px ${fontSans}`;
-        ctx.fillText('P  Performer', width - pad - 262, legY + 22);
+        ctx.textAlign = 'center';
+        ctx.fillText(leg1Text, leg1X + leg1W / 2, legY + 22, leg1W - 14);
 
-        drawRoundedRect(ctx, width - pad - 138, legY, 138, 34, 17);
+        drawRoundedRect(ctx, leg2X, legY, leg2W, 34, 17);
         ctx.fillStyle = '#f2f5ed';
         ctx.fill();
         ctx.strokeStyle = '#ced9bd';
         ctx.stroke();
         ctx.fillStyle = '#3f5026';
-        ctx.fillText('S  Supervisor', width - pad - 120, legY + 22);
+        ctx.fillText(leg2Text, leg2X + leg2W / 2, legY + 22, leg2W - 14);
+        ctx.textAlign = 'left';
 
         // Day-of-week header
         const dowY = pad + headerH;
@@ -3858,35 +4431,35 @@
               const pName = perfById[entry.performerId] || '未指派';
               const sName = supById[entry.supervisorId] || '未指派';
 
-              // Performer high-contrast card (#33658a)
+              // Role 1 high-contrast card (#33658a)
               drawRoundedRect(ctx, x + 10, y + 40, cellW - 20, 36, 8);
               ctx.fillStyle = '#edf3f7';
               ctx.fill();
-              drawRoundedRect(ctx, x + 10, y + 40, 26, 36, 8);
+              drawRoundedRect(ctx, x + 10, y + 40, 28, 36, 8);
               ctx.fillStyle = '#33658a';
               ctx.fill();
               ctx.fillStyle = '#ffffff';
-              ctx.font = `800 13px ${fontSans}`;
+              ctx.font = `800 12px ${fontSans}`;
               ctx.textAlign = 'center';
-              ctx.fillText('P', x + 23, y + 63);
+              ctx.fillText(role1Badge, x + 24, y + 63, 24);
               ctx.textAlign = 'left';
               ctx.fillStyle = '#21455f';
-              drawFitText(pName, x + 44, y + 64, cellW - 60, 17, 700);
+              drawFitText(pName, x + 44, y + 64, cellW - 58, 17, 700);
 
-              // Supervisor high-contrast card (#758e4f)
+              // Role 2 high-contrast card (#758e4f)
               drawRoundedRect(ctx, x + 10, y + 82, cellW - 20, 36, 8);
               ctx.fillStyle = '#f2f5ed';
               ctx.fill();
-              drawRoundedRect(ctx, x + 10, y + 82, 26, 36, 8);
+              drawRoundedRect(ctx, x + 10, y + 82, 28, 36, 8);
               ctx.fillStyle = '#758e4f';
               ctx.fill();
               ctx.fillStyle = '#ffffff';
-              ctx.font = `800 13px ${fontSans}`;
+              ctx.font = `800 12px ${fontSans}`;
               ctx.textAlign = 'center';
-              ctx.fillText('S', x + 23, y + 105);
+              ctx.fillText(role2Badge, x + 24, y + 105, 24);
               ctx.textAlign = 'left';
               ctx.fillStyle = '#3f5026';
-              drawFitText(sName, x + 44, y + 106, cellW - 60, 17, 700);
+              drawFitText(sName, x + 44, y + 106, cellW - 58, 17, 700);
             }
           }
         }
@@ -3928,13 +4501,13 @@
 
         drawStatsBox(
           pad,
-          `Performer 本月班數統計（共 ${totalWorkdays} 班）`,
+          `${role1Label} 本月班數統計（共 ${totalWorkdays} 班）`,
           '#c2d6e4', '#27506e', '#edf3f7', '#21455f',
           perfLayout
         );
         drawStatsBox(
           pad + statsColW + statsColGap,
-          `Supervisor 本月班數統計（共 ${totalWorkdays} 班）`,
+          `${role2Label} 本月班數統計（共 ${totalWorkdays} 班）`,
           '#ced9bd', '#4f6430', '#f2f5ed', '#3f5026',
           supLayout
         );
@@ -3952,6 +4525,10 @@
       function buildStandalonePrintableHTML() {
         const viewMode = state.options.resultViewMode === 'table' ? 'table' : 'calendar';
         const title = getScheduleBulletinTitle();
+        const role1Label = getRoleLabel('performer');
+        const role2Label = getRoleLabel('supervisor');
+        const role1Badge = getRoleBadge('performer');
+        const role2Badge = getRoleBadge('supervisor');
         const days = getMonthDays(state.year, state.month);
         const perfById = Object.fromEntries(state.rosters.performer.map(p => [p.id, p.name]));
         const supById = Object.fromEntries(state.rosters.supervisor.map(p => [p.id, p.name]));
@@ -4010,8 +4587,8 @@
                 const entry = (state.schedule && state.schedule[d.dateStr]) || {};
                 const pName = perfById[entry.performerId] || '—';
                 const sName = supById[entry.supervisorId] || '—';
-                cells += `<div class="cell work"><div class="day">${d.month}/${d.day}</div><div class="pill p"><span class="tag">P</span><span>${escapeHtml(pName)}</span></div><div class="pill s"><span class="tag">S</span><span>${escapeHtml(sName)}</span></div></div>`;
-                mobileCards += `<div class="m-card work"><div class="m-date">${d.month}/${pad2(d.day)}<small>週${d.dowLabel}</small></div><div class="m-roles"><div class="pill p"><span class="tag">P</span><span>${escapeHtml(pName)}</span></div><div class="pill s"><span class="tag">S</span><span>${escapeHtml(sName)}</span></div></div></div>`;
+                cells += `<div class="cell work"><div class="day">${d.month}/${d.day}</div><div class="pill p"><span class="tag">${escapeHtml(role1Badge)}</span><span>${escapeHtml(pName)}</span></div><div class="pill s"><span class="tag">${escapeHtml(role2Badge)}</span><span>${escapeHtml(sName)}</span></div></div>`;
+                mobileCards += `<div class="m-card work"><div class="m-date">${d.month}/${pad2(d.day)}<small>週${d.dowLabel}</small></div><div class="m-roles"><div class="pill p"><span class="tag">${escapeHtml(role1Badge)}</span><span>${escapeHtml(pName)}</span></div><div class="pill s"><span class="tag">${escapeHtml(role2Badge)}</span><span>${escapeHtml(sName)}</span></div></div></div>`;
               }
             }
           }
@@ -4026,16 +4603,18 @@
           const rows = buildExportRows().slice(1).map(r =>
             `<tr><td>${escapeHtml(r[0])}</td><td>${escapeHtml(r[1])}</td><td>${escapeHtml(r[2])}</td><td class="p-text">${escapeHtml(r[3] || '—')}</td><td class="s-text">${escapeHtml(r[4] || '—')}</td></tr>`
           ).join('');
-          bodyContent = `<table><thead><tr><th>日期</th><th>星期</th><th>標籤</th><th>Performer</th><th>Supervisor</th></tr></thead><tbody>${rows}</tbody></table>`;
+          bodyContent = `<table><thead><tr><th>日期</th><th>星期</th><th>標籤</th><th>${escapeHtml(role1Label)}</th><th>${escapeHtml(role2Label)}</th></tr></thead><tbody>${rows}</tbody></table>`;
         }
 
         const statsSection = `
           <div class="stats-grid">
-            <div class="stats-box"><div class="stats-title p">Performer 本月班數統計（共 ${totalWorkdays} 班）</div><div class="chips">${buildStatsChips('performer')}</div></div>
-            <div class="stats-box"><div class="stats-title s">Supervisor 本月班數統計（共 ${totalWorkdays} 班）</div><div class="chips">${buildStatsChips('supervisor')}</div></div>
+            <div class="stats-box"><div class="stats-title p">${escapeHtml(role1Label)} 本月班數統計（共 ${totalWorkdays} 班）</div><div class="chips">${buildStatsChips('performer')}</div></div>
+            <div class="stats-box"><div class="stats-title s">${escapeHtml(role2Label)} 本月班數統計（共 ${totalWorkdays} 班）</div><div class="chips">${buildStatsChips('supervisor')}</div></div>
           </div>
         `;
 
+        const leg1Print = role1Badge === role1Label ? role1Label : `${role1Badge} ${role1Label}`;
+        const leg2Print = role2Badge === role2Label ? role2Label : `${role2Badge} ${role2Label}`;
         return `<!DOCTYPE html><html lang="zh-Hant"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><title>${escapeHtml(title)}</title><style>
           @page{size:A4 portrait;margin:10mm;}
           *{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact;}
@@ -4055,7 +4634,7 @@
           .day{font-weight:800;font-size:14px;margin-bottom:4px;}
           .reason{font-size:12px;font-weight:700;}
           .pill{display:flex;align-items:center;gap:5px;font-size:12px;font-weight:700;padding:3px 6px;border-radius:6px;margin-top:3px;word-break:break-word;}
-          .pill .tag{display:inline-flex;align-items:center;justify-content:center;width:17px;height:17px;border-radius:4px;font-size:10px;color:#fff;flex-shrink:0;}
+          .pill .tag{display:inline-flex;align-items:center;justify-content:center;min-width:17px;height:17px;padding:0 4px;border-radius:4px;font-size:10px;color:#fff;flex-shrink:0;}
           .pill.p{background:#edf3f7;color:#21455f;}
           .pill.p .tag{background:#33658a;color:#ffffff;}
           .pill.s{background:#f2f5ed;color:#3f5026;}
@@ -4088,7 +4667,7 @@
             .day{font-size:12px;margin-bottom:2px;}
             .reason{font-size:10.5px;}
             .pill{font-size:10.5px;padding:2px 4px;gap:4px;margin-top:2px;border-radius:4px;}
-            .pill .tag{width:15px;height:15px;font-size:9px;}
+            .pill .tag{min-width:15px;height:15px;padding:0 3px;font-size:9px;}
             .stats-grid{gap:8px;margin-top:8px;}
             .stats-box{padding:6px 8px;border-radius:6px;}
             .stats-title{font-size:11px;margin-bottom:4px;}
@@ -4108,7 +4687,7 @@
             .m-roles .pill{margin-top:0;font-size:14px;}
             .stats-grid{grid-template-columns:1fr;}
           }
-        </style></head><body><div class="top"><h1>${escapeHtml(title)}</h1><div class="legend"><span class="lp">P Performer</span><span class="ls">S Supervisor</span></div></div>${bodyContent}${statsSection}<script>window.onload=function(){window.print();};<\/script></body></html>`;
+        </style></head><body><div class="top"><h1>${escapeHtml(title)}</h1><div class="legend"><span class="lp">${escapeHtml(leg1Print)}</span><span class="ls">${escapeHtml(leg2Print)}</span></div></div>${bodyContent}${statsSection}<script>window.onload=function(){window.print();};<\/script></body></html>`;
       }
 
       function handlePrintSchedule() {
@@ -4657,7 +5236,19 @@
         modal.classList.remove('flex');
       }
 
+      function getBoardMetaSnapshot(board) {
+        const b = board || getActiveBoard();
+        return {
+          id: b.id,
+          name: b.name,
+          builtin: Boolean(b.builtin),
+          role1Name: b.role1Name,
+          role2Name: b.role2Name
+        };
+      }
+
       function exportProjectBackup() {
+        const board = getActiveBoard();
         const monthPrefix = `${state.year}-${pad2(state.month)}-`;
         const monthOverrides = {};
         for (const [k, v] of Object.entries(state.dayOverrides || {})) {
@@ -4665,8 +5256,9 @@
         }
         const payload = {
           format: 'dual-role-shift-scheduler-backup',
-          version: 2,
+          version: 3,
           scope: 'single',
+          boardMeta: getBoardMetaSnapshot(board),
           title: getScheduleBulletinTitle(),
           exportedAt: new Date().toISOString(),
           year: state.year,
@@ -4689,20 +5281,22 @@
         a.click();
         document.body.removeChild(a);
         URL.revokeObjectURL(url);
-        showToast(`已匯出本月專案備份：${backupFileName}`, 'success');
+        showToast(`已匯出當前班表單月備份：${backupFileName}`, 'success');
       }
 
-      function exportAllMonthsBackup() {
-        snapshotCurrentMonth(false);
-        const allMonthlyData = sanitizeMonthlyData(state.monthlyData);
+      function exportBoardMonthsBackup() {
+        syncActiveBoardToMap(true);
+        const board = getActiveBoard();
+        const allMonthlyData = sanitizeMonthlyData(board.monthlyData);
         const savedMonthKeys = Object.keys(allMonthlyData).sort();
         const monthPrefix = `${state.year}-${pad2(state.month)}-`;
-        const titleName = getScheduleTitleName();
+        const titleName = board.name;
         const payload = {
           format: 'dual-role-shift-scheduler-backup',
-          version: 2,
-          scope: 'all',
-          title: titleName ? `${titleName} 全部月份排班專案備份` : '全部月份排班專案備份',
+          version: 3,
+          scope: 'board',
+          boardMeta: getBoardMetaSnapshot(board),
+          title: `${titleName} 全部月份排班備份`,
           exportedAt: new Date().toISOString(),
           year: state.year,
           month: state.month,
@@ -4732,7 +5326,82 @@
         document.body.removeChild(a);
         URL.revokeObjectURL(url);
         const countText = savedMonthKeys.length > 0 ? `（共 ${savedMonthKeys.length} 個月）` : '';
-        showToast(`已匯出全部月份備份${countText}：${backupFileName}`, 'success');
+        showToast(`已匯出「${titleName}」全部月份備份${countText}：${backupFileName}`, 'success');
+      }
+
+      function exportAllBoardsBackup() {
+        syncActiveBoardToMap(true);
+        const nextYM = { year: state.year, month: state.month };
+        const { boards, boardOrder } = sanitizeBoardsCollection(state.boards, state.boardOrder, nextYM);
+        let totalMonths = 0;
+        for (const id of boardOrder) {
+          totalMonths += Object.keys(boards[id]?.monthlyData || {}).length;
+        }
+        const payload = {
+          format: 'dual-role-shift-scheduler-backup',
+          version: 3,
+          scope: 'workspace',
+          title: '雙職位配對排班工具 完整工作區備份',
+          exportedAt: new Date().toISOString(),
+          activeBoardId: state.activeBoardId,
+          boardOrder,
+          boards,
+          importedCalendars: state.importedCalendars || {},
+          personExtensions: sanitizePersonExtensions(state.personExtensions)
+        };
+        const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        const today = new Date();
+        const stamp = `${today.getFullYear()}${pad2(today.getMonth() + 1)}${pad2(today.getDate())}`;
+        const backupFileName = `雙職位排班_完整備份_${stamp}.json`;
+        a.download = backupFileName;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast(`已匯出完整工作區備份（共 ${boardOrder.length} 個班表、${totalMonths} 個月份）`, 'success');
+      }
+
+      function extractBoardMetaFromBackup(data) {
+        if (data && data.boardMeta && typeof data.boardMeta === 'object') {
+          const rawId = typeof data.boardMeta.id === 'string' && SAFE_ID_RE.test(data.boardMeta.id) ? data.boardMeta.id : null;
+          if (rawId && BUILTIN_BOARD_DEFS[rawId]) {
+            return { ...BUILTIN_BOARD_DEFS[rawId] };
+          }
+          const cleanName = sanitizeScheduleTitle(data.boardMeta.name || '');
+          if (cleanName) {
+            return {
+              id: rawId,
+              name: cleanName,
+              builtin: false,
+              role1Name: sanitizeRoleName(data.boardMeta.role1Name, 'Performer'),
+              role2Name: sanitizeRoleName(data.boardMeta.role2Name, 'Supervisor')
+            };
+          }
+        }
+        // Legacy v1/v2 backup preset detection
+        const legacyPreset = data?.options?.scheduleTitlePreset;
+        if (legacyPreset === '治療會診班') {
+          return { ...BUILTIN_BOARD_DEFS.therapy_consult };
+        }
+        if (legacyPreset === 'Procedure Team') {
+          return { ...BUILTIN_BOARD_DEFS.procedure_team };
+        }
+        if (legacyPreset === 'custom') {
+          const customName = sanitizeScheduleTitle(data?.options?.customScheduleTitle || '');
+          if (customName) {
+            return {
+              id: null,
+              name: customName,
+              builtin: false,
+              role1Name: 'Performer',
+              role2Name: 'Supervisor'
+            };
+          }
+        }
+        return null;
       }
 
       function parseBackupOrScheduleFile(text, fileName) {
@@ -4749,17 +5418,36 @@
           } catch (e) {
             return { ok: false, error: 'JSON 檔案格式錯誤，無法解析。' };
           }
+          // v3 Full Workspace backup (all boards & all months)
+          if (data && data.boards && typeof data.boards === 'object' && !Array.isArray(data.boards)) {
+            const { boards, boardOrder } = sanitizeBoardsCollection(data.boards, data.boardOrder, { year: state.year, month: state.month });
+            const activeBoardId = (typeof data.activeBoardId === 'string' && boards[data.activeBoardId])
+              ? data.activeBoardId
+              : 'procedure_team';
+            return {
+              ok: true,
+              kind: 'json_workspace',
+              activeBoardId,
+              boardOrder,
+              boards,
+              importedCalendars: sanitizeImportedCalendars(data.importedCalendars),
+              personExtensions: sanitizePersonExtensions(data.personExtensions)
+            };
+          }
+          // v3 single / board backup or legacy v1/v2 backup
           if (data && data.rosters && Array.isArray(data.rosters.performer) && Array.isArray(data.rosters.supervisor)) {
             const parsedY = parseInt(data.year, 10);
             const parsedM = parseInt(data.month, 10);
             const y = (Number.isInteger(parsedY) && parsedY >= 2000 && parsedY <= 2100) ? parsedY : state.year;
             const m = (Number.isInteger(parsedM) && parsedM >= 1 && parsedM <= 12) ? parsedM : state.month;
             const sanitized = sanitizeRostersAndSchedule(data.rosters, data.schedule);
-            const isAllMonths = data.scope === 'all' && data.monthlyData && typeof data.monthlyData === 'object' && !Array.isArray(data.monthlyData);
+            const isBoardMonths = (data.scope === 'board' || data.scope === 'all') &&
+              data.monthlyData && typeof data.monthlyData === 'object' && !Array.isArray(data.monthlyData);
             return {
               ok: true,
               kind: 'json_backup',
-              scope: isAllMonths ? 'all' : 'single',
+              scope: isBoardMonths ? 'board' : 'single',
+              boardMeta: extractBoardMetaFromBackup(data),
               year: y,
               month: m,
               dayOverrides: sanitizeDayOverrides(data.dayOverrides),
@@ -4769,7 +5457,7 @@
               personExtensions: sanitizePersonExtensions(data.personExtensions),
               schedule: sanitized.schedule,
               scheduleMonthKey: sanitized.schedule ? `${y}-${pad2(m)}` : null,
-              monthlyData: isAllMonths ? sanitizeMonthlyData(data.monthlyData) : null
+              monthlyData: isBoardMonths ? sanitizeMonthlyData(data.monthlyData) : null
             };
           }
           return {
@@ -4778,7 +5466,7 @@
           };
         }
 
-        // Parse exported schedule CSV (supports optional top title row before header row: 日期,星期,假別,Performer,Supervisor)
+        // Parse exported schedule CSV (supports optional top title row & custom role column headers)
         const lines = cleaned.replace(/\r\n/g, '\n').replace(/\r/g, '\n').split('\n').filter(l => l.trim().length > 0);
         if (lines.length < 2) {
           return { ok: false, error: 'CSV 檔案至少需要標題列與一筆排班資料。' };
@@ -4789,17 +5477,33 @@
         let typeIdx = -1;
         let perfIdx = -1;
         let supIdx = -1;
+        const curR1Lower = getRoleLabel('performer').toLowerCase();
+        const curR2Lower = getRoleLabel('supervisor').toLowerCase();
         const maxHeaderScan = Math.min(lines.length, 5);
         for (let r = 0; r < maxHeaderScan; r++) {
           const cols = parseCSVLine(lines[r]).map(h => h.replace(/^\uFEFF/, '').trim());
           const lowerCols = cols.map(h => h.toLowerCase());
           const dIdx = cols.findIndex((h, i) => h.includes('日期') || lowerCols[i] === 'date');
-          const pIdx = lowerCols.findIndex(h => h.includes('performer'));
-          const sIdx = lowerCols.findIndex(h => h.includes('supervisor'));
-          if (dIdx !== -1 && pIdx !== -1 && sIdx !== -1) {
+          if (dIdx === -1) continue;
+          const tIdx = cols.findIndex(h => h.includes('假別') || h.includes('標籤'));
+          let pIdx = lowerCols.findIndex(h => h.includes('performer'));
+          let sIdx = lowerCols.findIndex(h => h.includes('supervisor'));
+          if (pIdx === -1 || sIdx === -1) {
+            pIdx = lowerCols.findIndex(h => h === curR1Lower);
+            sIdx = lowerCols.findIndex((h, i) => i !== pIdx && h === curR2Lower);
+          }
+          if (pIdx === -1 || sIdx === -1) {
+            pIdx = lowerCols.findIndex(h => h === 'f1');
+            sIdx = lowerCols.findIndex(h => h === 'f2');
+          }
+          if ((pIdx === -1 || sIdx === -1) && cols.length >= 5 && dIdx === 0 && (cols[1].includes('星期') || tIdx === 2)) {
+            pIdx = 3;
+            sIdx = 4;
+          }
+          if (pIdx !== -1 && sIdx !== -1) {
             headerRowIdx = r;
             dateIdx = dIdx;
-            typeIdx = cols.findIndex(h => h.includes('假別') || h.includes('標籤'));
+            typeIdx = tIdx;
             perfIdx = pIdx;
             supIdx = sIdx;
             break;
@@ -4809,7 +5513,7 @@
         if (headerRowIdx === -1) {
           return {
             ok: false,
-            error: '找不到「日期」、「Performer」或「Supervisor」欄位，請確認為本工具匯出的排班結果 CSV。'
+            error: '找不到「日期」與雙職位欄位，請確認為本工具匯出的排班結果 CSV。'
           };
         }
 
@@ -4854,19 +5558,82 @@
         };
       }
 
+      function resolveTargetBoardForImport(boardMeta, fallbackYM) {
+        if (!boardMeta) return state.activeBoardId;
+        if (boardMeta.id && state.boards[boardMeta.id]) {
+          const existing = state.boards[boardMeta.id];
+          if (!existing.builtin && boardMeta.name) {
+            existing.name = boardMeta.name;
+            existing.role1Name = sanitizeRoleName(boardMeta.role1Name, existing.role1Name);
+            existing.role1Badge = deriveRoleBadge(existing.role1Name, 'P');
+            existing.role2Name = sanitizeRoleName(boardMeta.role2Name, existing.role2Name);
+            existing.role2Badge = deriveRoleBadge(existing.role2Name, 'S');
+          }
+          return boardMeta.id;
+        }
+        if (boardMeta.name) {
+          const byName = state.boardOrder.find(id => state.boards[id] && state.boards[id].name === boardMeta.name);
+          if (byName) return byName;
+          const customCount = state.boardOrder.filter(id => !BUILTIN_BOARD_DEFS[id]).length;
+          if (customCount < MAX_CUSTOM_BOARDS) {
+            const newId = (boardMeta.id && SAFE_ID_RE.test(boardMeta.id) && !state.boards[boardMeta.id])
+              ? boardMeta.id
+              : ('b_' + Math.random().toString(36).slice(2, 9) + Date.now().toString(36).slice(-4));
+            state.boards[newId] = createEmptyBoard({
+              id: newId,
+              name: boardMeta.name,
+              builtin: false,
+              role1Name: boardMeta.role1Name || 'Performer',
+              role2Name: boardMeta.role2Name || 'Supervisor'
+            }, fallbackYM);
+            state.boardOrder.push(newId);
+            return newId;
+          }
+        }
+        return state.activeBoardId;
+      }
+
       function applyImportedBackup(parsed) {
-        // Save the currently open month before switching to the imported month
-        if (state.monthlyData && state.monthlyData[getCurrentMonthKey()]) {
-          snapshotCurrentMonth(true);
+        // Save the currently open board & month before switching
+        syncActiveBoardToMap(true);
+
+        if (parsed.kind === 'json_workspace') {
+          state.boards = parsed.boards;
+          state.boardOrder = parsed.boardOrder;
+          state.importedCalendars = { ...(state.importedCalendars || {}), ...parsed.importedCalendars };
+          state.personExtensions = { ...(state.personExtensions || {}), ...(parsed.personExtensions || {}) };
+          loadBoardIntoState(parsed.activeBoardId);
+          state.activeTab = state.schedule ? 'result' : 'rosters';
+          manualEditMode = false;
+          swapSource = null;
+          scheduleHistory = [];
+          highlightedPersonName = '';
+          saveState(false);
+          initYearMonthSelectors();
+          renderAll();
+          let totalMonths = 0;
+          for (const id of state.boardOrder) {
+            totalMonths += Object.keys(state.boards[id]?.monthlyData || {}).length;
+          }
+          showToast(
+            `已還原完整工作區備份（共 ${state.boardOrder.length} 個班表、${totalMonths} 個月份）`,
+            'success'
+          );
+          return;
         }
 
         if (parsed.kind === 'json_backup') {
+          const targetBoardId = resolveTargetBoardForImport(parsed.boardMeta, { year: parsed.year, month: parsed.month });
+          if (targetBoardId !== state.activeBoardId) {
+            loadBoardIntoState(targetBoardId);
+          }
+          const board = getActiveBoard();
           state.year = parsed.year;
           state.month = parsed.month;
           const activeKey = `${state.year}-${pad2(state.month)}`;
           const importedPrefix = `${activeKey}-`;
 
-          if (parsed.scope === 'all' && parsed.monthlyData) {
+          if (parsed.scope === 'board' && parsed.monthlyData) {
             if (!state.monthlyData || typeof state.monthlyData !== 'object') state.monthlyData = {};
             const importedKeys = Object.keys(parsed.monthlyData);
             const affectedMonthKeys = new Set([activeKey, ...importedKeys]);
@@ -4908,7 +5675,7 @@
             initYearMonthSelectors();
             renderAll();
             showToast(
-              `已還原全部 ${importedKeys.length} 個月份備份（目前顯示 ${state.year} 年 ${state.month} 月）`,
+              `已還原「${board.name}」全部 ${importedKeys.length} 個月份備份（目前顯示 ${state.year} 年 ${state.month} 月）`,
               'success'
             );
             return;
@@ -4938,14 +5705,20 @@
           renderAll();
           showToast(
             parsed.schedule
-              ? `已還原 ${state.year} 年 ${state.month} 月完整排班專案，可直接手動調整`
-              : `已還原 ${state.year} 年 ${state.month} 月名單與條件設定`,
+              ? `已還原「${board.name}」${state.year} 年 ${state.month} 月完整排班專案，可直接手動調整`
+              : `已還原「${board.name}」${state.year} 年 ${state.month} 月名單與條件設定`,
             'success'
           );
           return;
         }
 
         if (parsed.kind === 'schedule_csv') {
+          if (parsed.extractedTitle) {
+            const matchedBoardId = state.boardOrder.find(id => state.boards[id] && state.boards[id].name === parsed.extractedTitle);
+            if (matchedBoardId && matchedBoardId !== state.activeBoardId) {
+              loadBoardIntoState(matchedBoardId);
+            }
+          }
           state.year = parsed.year;
           state.month = parsed.month;
           const targetMonthKey = getCurrentMonthKey();
@@ -4953,14 +5726,6 @@
             state.rosters = cloneRosters(state.monthlyData[targetMonthKey].rosters, `${targetMonthKey}-`);
           } else {
             state.rosters = { performer: [], supervisor: [] };
-          }
-          if (typeof parsed.extractedTitle === 'string') {
-            if (SCHEDULE_TITLE_PRESETS.includes(parsed.extractedTitle)) {
-              state.options.scheduleTitlePreset = parsed.extractedTitle;
-            } else if (parsed.extractedTitle) {
-              state.options.scheduleTitlePreset = 'custom';
-              state.options.customScheduleTitle = parsed.extractedTitle;
-            }
           }
           const monthPrefix = `${state.year}-${pad2(state.month)}-`;
           // Clear previous overrides for this month and rebuild from CSV
@@ -5096,51 +5861,120 @@
             if (window.lucide) window.lucide.createIcons();
             return;
           }
+        });
 
-          const titlePresetBtn = e.target.closest('[data-title-preset]');
-          if (titlePresetBtn) {
-            const preset = titlePresetBtn.getAttribute('data-title-preset');
-            if (preset === 'custom' || SCHEDULE_TITLE_PRESETS.includes(preset)) {
-              state.options.scheduleTitlePreset = preset;
-              saveState();
-              renderScheduleTitleControl();
-              renderResultStep();
-              if (preset === 'custom') {
-                const customInput = document.getElementById('custom-title-input');
-                if (customInput) customInput.focus();
-              }
+        // Multi-Board Workspace Switcher & Custom Board Editor Modal
+        const boardMenuBtn = document.getElementById('btn-board-menu');
+        const boardMenuEl = document.getElementById('board-switcher-menu');
+        const boardEditorModal = document.getElementById('board-editor-modal');
+        const boardInputName = document.getElementById('board-input-name');
+        const boardInputRole1 = document.getElementById('board-input-role1');
+        const boardInputRole2 = document.getElementById('board-input-role2');
+
+        function closeBoardMenu() {
+          boardMenuEl.classList.add('hidden');
+          boardMenuBtn.setAttribute('aria-expanded', 'false');
+        }
+        function openBoardMenu() {
+          renderBoardSwitcherList();
+          boardMenuEl.classList.remove('hidden');
+          boardMenuBtn.setAttribute('aria-expanded', 'true');
+          if (window.lucide) window.lucide.createIcons();
+        }
+        function openBoardEditorModal(boardId = null) {
+          closeBoardMenu();
+          boardEditorTargetId = boardId;
+          const isEdit = Boolean(boardId && state.boards[boardId] && !state.boards[boardId].builtin);
+          document.getElementById('board-editor-title').textContent = isEdit ? '編輯自訂班表' : '新增自訂班表';
+          if (isEdit) {
+            const b = state.boards[boardId];
+            boardInputName.value = b.name;
+            boardInputRole1.value = b.role1Name;
+            boardInputRole2.value = b.role2Name;
+          } else {
+            boardInputName.value = '';
+            boardInputRole1.value = 'Performer';
+            boardInputRole2.value = 'Supervisor';
+          }
+          boardEditorModal.classList.remove('hidden');
+          boardEditorModal.classList.add('flex');
+          if (window.lucide) window.lucide.createIcons();
+          boardInputName.focus();
+        }
+        function closeBoardEditorModal() {
+          boardEditorTargetId = null;
+          boardEditorModal.classList.add('hidden');
+          boardEditorModal.classList.remove('flex');
+        }
+        function submitBoardEditor() {
+          const nameVal = boardInputName.value;
+          const r1Val = boardInputRole1.value;
+          const r2Val = boardInputRole2.value;
+          if (boardEditorTargetId) {
+            if (updateCustomBoard(boardEditorTargetId, nameVal, r1Val, r2Val)) {
+              closeBoardEditorModal();
+            }
+          } else {
+            if (createCustomBoard(nameVal, r1Val, r2Val)) {
+              closeBoardEditorModal();
+            }
+          }
+        }
+
+        boardMenuBtn.addEventListener('click', e => {
+          e.stopPropagation();
+          if (boardMenuEl.classList.contains('hidden')) openBoardMenu();
+          else closeBoardMenu();
+        });
+        document.getElementById('board-switcher-list').addEventListener('click', e => {
+          const editBtn = e.target.closest('[data-edit-board]');
+          if (editBtn) {
+            openBoardEditorModal(editBtn.getAttribute('data-edit-board'));
+            return;
+          }
+          const delBtn = e.target.closest('[data-delete-board]');
+          if (delBtn) {
+            const bid = delBtn.getAttribute('data-delete-board');
+            const b = state.boards[bid];
+            closeBoardMenu();
+            if (b && !b.builtin) {
+              openConfirmModal(
+                `刪除「${b.name}」`,
+                `確定要永久移除自訂班表「${b.name}」及其所有月份的排班紀錄嗎？此動作無法復原。`,
+                () => deleteCustomBoard(bid)
+              );
             }
             return;
           }
-        });
-
-        // Custom schedule title input (IME-safe with live security sanitization)
-        const customTitleInput = document.getElementById('custom-title-input');
-        let isTitleComposing = false;
-        function syncCustomTitleInput(normalizeFieldValue) {
-          const raw = customTitleInput.value;
-          const clean = sanitizeScheduleTitle(raw);
-          const wasSanitized = raw.replace(/\s+/g, ' ').trim() !== clean;
-          document.getElementById('custom-title-security-hint').classList.toggle('hidden', !wasSanitized);
-          state.options.customScheduleTitle = clean;
-          if (normalizeFieldValue && customTitleInput.value !== clean) {
-            customTitleInput.value = clean;
+          const switchBtn = e.target.closest('[data-switch-board]');
+          if (switchBtn) {
+            const bid = switchBtn.getAttribute('data-switch-board');
+            closeBoardMenu();
+            if (bid !== state.activeBoardId) {
+              switchToBoard(bid);
+              showToast(`已切換至「${getActiveBoard().name}」`, 'info');
+            }
           }
-          document.getElementById('schedule-title-preview').textContent = getScheduleBulletinTitle();
-          saveState();
-          renderResultStep();
-        }
-        customTitleInput.addEventListener('compositionstart', () => { isTitleComposing = true; });
-        customTitleInput.addEventListener('compositionend', () => {
-          isTitleComposing = false;
-          syncCustomTitleInput(false);
         });
-        customTitleInput.addEventListener('input', () => {
-          if (isTitleComposing) return;
-          syncCustomTitleInput(false);
+        document.getElementById('btn-new-board').addEventListener('click', () => openBoardEditorModal(null));
+        document.getElementById('btn-close-board-editor').addEventListener('click', closeBoardEditorModal);
+        document.getElementById('btn-board-editor-cancel').addEventListener('click', closeBoardEditorModal);
+        document.getElementById('btn-board-editor-save').addEventListener('click', submitBoardEditor);
+        boardEditorModal.addEventListener('click', e => {
+          if (e.target.id === 'board-editor-modal') closeBoardEditorModal();
         });
-        customTitleInput.addEventListener('blur', () => {
-          syncCustomTitleInput(true);
+        [boardInputName, boardInputRole1, boardInputRole2].forEach(inp => {
+          inp.addEventListener('keydown', e => {
+            if (e.key === 'Enter' && !e.isComposing) {
+              e.preventDefault();
+              submitBoardEditor();
+            }
+          });
+        });
+        document.addEventListener('click', e => {
+          if (!boardMenuEl.classList.contains('hidden') && !e.target.closest('#board-menu-wrap')) {
+            closeBoardMenu();
+          }
         });
 
         // Calendar day click toggle
@@ -5346,10 +6180,23 @@
         document.getElementById('btn-paste-append').addEventListener('click', () => handleBulkImport(false));
         document.getElementById('btn-paste-replace').addEventListener('click', () => handleBulkImport(true));
 
-        // Single add
+        // Bottom inline single add (subtle light-gray button -> expands on demand)
+        const showSingleAddBtn = document.getElementById('btn-show-single-add');
+        const singleAddInline = document.getElementById('single-add-inline');
+        const singleNameInput = document.getElementById('single-name-input');
+
+        function openSingleAdd() {
+          showSingleAddBtn.classList.add('hidden');
+          singleAddInline.classList.remove('hidden');
+          singleNameInput.focus();
+        }
+        function closeSingleAdd() {
+          singleNameInput.value = '';
+          singleAddInline.classList.add('hidden');
+          showSingleAddBtn.classList.remove('hidden');
+        }
         function addSinglePerson() {
-          const input = document.getElementById('single-name-input');
-          const name = input.value.trim();
+          const name = singleNameInput.value.trim();
           if (!name) return;
           const role = state.activeRole;
           if (state.rosters[role].some(p => p.name === name)) {
@@ -5364,17 +6211,22 @@
             unavailable: [],
             pinned: []
           });
-          input.value = '';
+          closeSingleAdd();
           state.schedule = null;
           saveState();
           renderAll();
         }
 
+        showSingleAddBtn.addEventListener('click', openSingleAdd);
+        document.getElementById('btn-cancel-single-add').addEventListener('click', closeSingleAdd);
         document.getElementById('btn-add-single').addEventListener('click', addSinglePerson);
-        document.getElementById('single-name-input').addEventListener('keydown', e => {
-          if (e.key === 'Enter') {
+        singleNameInput.addEventListener('keydown', e => {
+          if (e.key === 'Enter' && !e.isComposing) {
             e.preventDefault();
             addSinglePerson();
+          } else if (e.key === 'Escape') {
+            e.preventDefault();
+            closeSingleAdd();
           }
         });
 
@@ -5414,7 +6266,7 @@
 
         // Clear role roster
         document.getElementById('btn-clear-role').addEventListener('click', () => {
-          const label = state.activeRole === 'performer' ? 'Performer' : 'Supervisor';
+          const label = getRoleLabel(state.activeRole);
           if (state.rosters[state.activeRole].length === 0) return;
           openConfirmModal(
             `清空 ${label} 名單`,
@@ -5436,7 +6288,7 @@
           state.schedule = null;
           saveState();
           renderAll();
-          showToast('已載入範例 Performer 與 Supervisor 名單', 'success');
+          showToast(`已載入範例 ${getRoleLabel('performer')} 與 ${getRoleLabel('supervisor')} 名單`, 'success');
         });
 
         // Roster list delegated events
@@ -5684,10 +6536,14 @@
           if (e.target.id === 'confirm-modal') closeConfirmModal();
         });
 
-        // Close open modals on Escape key
+        // Close open modals / menus on Escape key
         document.addEventListener('keydown', e => {
           if (e.key !== 'Escape') return;
-          if (!document.getElementById('therapy-print-modal').classList.contains('hidden')) {
+          if (!boardEditorModal.classList.contains('hidden')) {
+            closeBoardEditorModal();
+          } else if (!boardMenuEl.classList.contains('hidden')) {
+            closeBoardMenu();
+          } else if (!document.getElementById('therapy-print-modal').classList.contains('hidden')) {
             closeTherapyPrintModal();
           } else if (!document.getElementById('confirm-modal').classList.contains('hidden')) {
             closeConfirmModal();
@@ -5826,7 +6682,7 @@
 
           const d1 = parseInt(swapSource.dateStr.slice(-2), 10);
           const d2 = parseInt(dateStr.slice(-2), 10);
-          const roleLabel = role === 'performer' ? 'Performer' : 'Supervisor';
+          const roleLabel = getRoleLabel(role);
           swapSource = null;
           saveState();
           renderResultStep();
@@ -5881,15 +6737,25 @@
           exportMenuBtn.setAttribute('aria-expanded', 'false');
         }
         function openExportMenu() {
-          const savedKeys = new Set(Object.keys(state.monthlyData || {}));
+          const board = getActiveBoard();
+          const curBoardKeys = new Set(Object.keys(state.monthlyData || {}));
           if (state.rosters.performer.length > 0 || state.rosters.supervisor.length > 0 || state.schedule) {
-            savedKeys.add(getCurrentMonthKey());
+            curBoardKeys.add(getCurrentMonthKey());
           }
-          document.getElementById('export-current-month-sub').textContent = `僅含 ${state.year}年${pad2(state.month)}月`;
+          let totalWorkspaceMonths = 0;
+          for (const bid of state.boardOrder) {
+            if (bid === state.activeBoardId) {
+              totalWorkspaceMonths += curBoardKeys.size;
+            } else {
+              totalWorkspaceMonths += Object.keys(state.boards[bid]?.monthlyData || {}).length;
+            }
+          }
+          document.getElementById('export-current-month-sub').textContent = `${board.name}｜${state.year}年${pad2(state.month)}月`;
+          document.getElementById('export-board-months-sub').textContent = curBoardKeys.size > 0
+            ? `${board.name}｜共 ${curBoardKeys.size} 個月`
+            : `${board.name}｜目前設定與月份`;
           document.getElementById('export-all-months-sub').textContent =
-            savedKeys.size > 0
-              ? `打包目前暫存的 ${savedKeys.size} 個月份`
-              : '打包目前設定與全部月份資料';
+            `共 ${state.boardOrder.length} 個班表、${totalWorkspaceMonths} 個月份`;
           exportMenuEl.classList.remove('hidden');
           exportMenuBtn.setAttribute('aria-expanded', 'true');
         }
@@ -5919,9 +6785,13 @@
           closeExportMenu();
           exportProjectBackup();
         });
+        document.getElementById('btn-export-board-backup').addEventListener('click', () => {
+          closeExportMenu();
+          exportBoardMonthsBackup();
+        });
         document.getElementById('btn-export-all-backup').addEventListener('click', () => {
           closeExportMenu();
-          exportAllMonthsBackup();
+          exportAllBoardsBackup();
         });
         document.getElementById('btn-import-backup').addEventListener('click', triggerBackupImport);
         document.getElementById('btn-empty-import-backup').addEventListener('click', triggerBackupImport);
