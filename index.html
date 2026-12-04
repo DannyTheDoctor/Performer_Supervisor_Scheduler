@@ -193,6 +193,65 @@
         padding-bottom: 2px !important;
       }
     }
+    /* Word-style Therapy Consultation Sheet Preview (治療班 Word 範本預覽) */
+    .therapy-sheet {
+      font-family: "DFKai-SB", "BiauKai", "標楷體", "TW-Kai", "Kaiti TC", "STKaiti", serif;
+      font-weight: 700;
+      color: #000000;
+      background: #ffffff;
+      line-height: 1.38;
+    }
+    .therapy-sheet-title {
+      text-align: center;
+      font-size: 22px;
+      text-decoration: underline;
+      text-underline-offset: 4px;
+      margin: 0 0 14px 0;
+    }
+    .therapy-sheet-roster {
+      font-size: 19px;
+      line-height: 1.35;
+      margin: 0 0 3px 0;
+    }
+    .therapy-sheet-roster-gap {
+      height: 12px;
+    }
+    .therapy-sheet-table {
+      width: 100%;
+      border-collapse: collapse;
+      table-layout: fixed;
+      border: 1px solid #000000;
+    }
+    .therapy-sheet-table td {
+      width: 50%;
+      vertical-align: top;
+      border: 1px solid #000000;
+      padding: 8px 10px 16px 10px;
+    }
+    .therapy-sheet-line {
+      font-size: 18px;
+      line-height: 1.38;
+      white-space: nowrap;
+      margin: 0;
+    }
+    .therapy-sheet-date {
+      font-size: 0.96em;
+    }
+    .therapy-sheet-names {
+      font-size: 1em;
+    }
+    .therapy-sheet-blank {
+      height: 15px;
+    }
+    .therapy-preview-paper {
+      width: 100%;
+      max-width: 720px;
+      margin: 0 auto;
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.08);
+      padding: 24px 26px;
+    }
   </style>
 </head>
 <body class="min-h-screen antialiased">
@@ -589,7 +648,7 @@
         </div>
         <div class="flex flex-wrap items-center gap-2.5">
           <button type="button" id="btn-reroll-schedule"
-            class="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 shadow-sm transition hover:bg-slate-50">
+            class="inline-flex h-8 items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-700 shadow-sm transition hover:bg-slate-50">
             <i data-lucide="shuffle" class="h-3.5 w-3.5 text-slate-500"></i>
             重新排班
           </button>
@@ -599,24 +658,34 @@
           <!-- Unified Output / Export Action Group -->
           <div class="inline-flex flex-wrap overflow-hidden rounded-lg border border-slate-200 bg-white divide-x divide-slate-200 shadow-sm" role="group" aria-label="輸出與匯出工具">
             <button type="button" id="btn-copy-tsv"
-              class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-50">
+              class="inline-flex h-[30px] items-center gap-1.5 px-3 text-xs font-semibold text-slate-700 transition hover:bg-slate-50">
               <i data-lucide="copy" class="h-3.5 w-3.5 text-slate-500"></i>
               複製表格
             </button>
             <button type="button" id="btn-download-csv"
-              class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-50">
+              class="inline-flex h-[30px] items-center gap-1.5 px-3 text-xs font-semibold text-slate-700 transition hover:bg-slate-50">
               <i data-lucide="file-spreadsheet" class="h-3.5 w-3.5 text-slate-500"></i>
               匯出 CSV
             </button>
             <button type="button" id="btn-download-png"
-              class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-50">
+              class="inline-flex h-[30px] items-center gap-1.5 px-3 text-xs font-semibold text-slate-700 transition hover:bg-slate-50">
               <i data-lucide="image" class="h-3.5 w-3.5 text-slate-500"></i>
               下載 PNG
             </button>
             <button type="button" id="btn-print"
-              class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-50">
+              class="inline-flex h-[30px] items-center gap-1.5 px-3 text-xs font-semibold text-slate-700 transition hover:bg-slate-50">
               <i data-lucide="printer" class="h-3.5 w-3.5 text-slate-500"></i>
               列印
+            </button>
+          </div>
+
+          <!-- Preset-Exclusive Action Slot (治療會診班) -->
+          <div id="therapy-action-slot" class="hidden items-center gap-2.5">
+            <div class="hidden h-5 w-px bg-slate-200 sm:block" aria-hidden="true"></div>
+            <button type="button" id="btn-print-therapy"
+              class="inline-flex h-8 items-center gap-1.5 rounded-lg bg-[#1d2945] px-3 text-xs font-bold text-white shadow-sm ring-1 ring-[#1d2945]/20 transition hover:bg-[#152036]">
+              <span class="flex h-4 w-4 items-center justify-center rounded bg-white/15 text-[10px] font-extrabold text-white" aria-hidden="true">W</span>
+              <span>下載治療班 Word</span>
             </button>
           </div>
         </div>
@@ -864,6 +933,36 @@
     </div>
   </div>
 
+  <!-- Modal: Therapy Schedule Word Export Preview -->
+  <div id="therapy-print-modal" role="dialog" aria-modal="true" aria-labelledby="therapy-modal-title" class="no-print fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 p-3 backdrop-blur-sm sm:p-4">
+    <div class="flex max-h-[92vh] w-full max-w-3xl flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xl">
+      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 px-5 py-3">
+        <h3 id="therapy-modal-title" class="text-base font-bold text-slate-900">治療班 Word 檔（.docx）</h3>
+        <div class="flex items-center gap-2">
+          <button type="button" id="btn-therapy-download-docx"
+            class="inline-flex items-center gap-1.5 rounded-lg bg-[#1d2945] px-4 py-1.5 text-xs font-bold text-white shadow-sm hover:bg-[#152036]">
+            <i data-lucide="download" class="h-3.5 w-3.5"></i>
+            下載 .docx
+          </button>
+          <button type="button" id="btn-close-therapy-modal" aria-label="關閉"
+            class="rounded-lg p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-700">
+            <i data-lucide="x" class="h-5 w-5"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Optional F1/F2 Phone / Extension Strip -->
+      <div class="border-b border-slate-200 bg-slate-50/80 px-5 py-2.5">
+        <div id="therapy-ext-inputs" class="space-y-1.5"></div>
+      </div>
+
+      <!-- Live WYSIWYG Preview -->
+      <div class="flex-1 overflow-y-auto bg-slate-100/80 p-4">
+        <div id="therapy-preview-container" class="therapy-preview-paper"></div>
+      </div>
+    </div>
+  </div>
+
   <!-- Toast Container -->
   <div id="toast-container" class="no-print fixed bottom-4 right-4 z-50 flex flex-col gap-2"></div>
 
@@ -1031,7 +1130,8 @@
         },
         scheduleMonthKey: null,
         schedule: null, // { 'YYYY-MM-DD': { performerId, supervisorId } }
-        monthlyData: {} // { 'YYYY-MM': { rosters, schedule, updatedAt } }
+        monthlyData: {}, // { 'YYYY-MM': { rosters, schedule, updatedAt } }
+        personExtensions: {} // { [baseName]: '4650' } optional extension/code for therapy print template
       };
 
       let modalTarget = null; // { role, personId }
@@ -1112,6 +1212,21 @@
           }
         }
         return Array.from(set).sort();
+      }
+
+      function sanitizePersonExtensions(raw) {
+        const out = {};
+        if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return out;
+        for (const [k, v] of Object.entries(raw)) {
+          const cleanKey = sanitizeScheduleTitle(k);
+          if (!cleanKey || typeof v !== 'string') continue;
+          const cleanVal = v
+            .replace(/[\u0000-\u001F\u007F\u200B-\u200F\u202A-\u202E\u2066-\u2069\uFEFF<>`()（）]/g, '')
+            .trim()
+            .slice(0, 16);
+          if (cleanVal) out[cleanKey] = cleanVal;
+        }
+        return out;
       }
 
       function sanitizeDayOverrides(raw) {
@@ -1398,7 +1513,8 @@
                 activeRole: parsed.activeRole === 'supervisor' ? 'supervisor' : 'performer',
                 scheduleMonthKey: keepSchedule ? targetMonthKey : null,
                 schedule: keepSchedule ? sanitized.schedule : null,
-                monthlyData: cleanMonthly
+                monthlyData: cleanMonthly,
+                personExtensions: sanitizePersonExtensions(parsed.personExtensions)
               };
               // Seed current month into monthlyData if migrating from older storage without monthlyData
               if (!state.monthlyData[targetMonthKey] && (state.rosters.performer.length > 0 || state.rosters.supervisor.length > 0 || state.schedule)) {
@@ -2998,6 +3114,10 @@
         const bulletinTitle = getScheduleBulletinTitle();
         document.getElementById('result-title').textContent = bulletinTitle;
         document.getElementById('print-heading').textContent = `${bulletinTitle}（Performer & Supervisor）`;
+        const isTherapyPreset = state.options.scheduleTitlePreset === '治療會診班';
+        const therapySlot = document.getElementById('therapy-action-slot');
+        therapySlot.classList.toggle('hidden', !isTherapyPreset);
+        therapySlot.classList.toggle('inline-flex', isTherapyPreset);
 
         if (!state.schedule) {
           emptyEl.classList.remove('hidden');
@@ -4049,6 +4169,494 @@
         }
       }
 
+      // =========================================================================
+      // 9b. Therapy Consultation Schedule Word (.docx) Export (Exact Word Template)
+      // =========================================================================
+      function splitNameAndExt(rawName) {
+        const s = String(rawName || '').trim();
+        const m = s.match(/^(.+?)\s*[\(（]([^\)）]{1,16})[\)）]\s*$/);
+        if (m) {
+          return { baseName: m[1].trim(), embeddedExt: m[2].trim() };
+        }
+        return { baseName: s, embeddedExt: '' };
+      }
+
+      function getEffectivePersonExt(rawName) {
+        const { baseName, embeddedExt } = splitNameAndExt(rawName);
+        if (state.personExtensions && Object.prototype.hasOwnProperty.call(state.personExtensions, baseName)) {
+          return state.personExtensions[baseName];
+        }
+        return embeddedExt;
+      }
+
+      function getTherapyParticipants(role, workdays) {
+        const key = role === 'performer' ? 'performerId' : 'supervisorId';
+        const assignedIds = new Set();
+        for (const d of workdays) {
+          const pid = state.schedule?.[d.dateStr]?.[key];
+          if (pid) assignedIds.add(pid);
+        }
+        return (state.rosters[role] || []).filter(p => p.active || assignedIds.has(p.id));
+      }
+
+      function escapeXml(str) {
+        return String(str == null ? '' : str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&apos;');
+      }
+
+      function buildTherapyDataModel() {
+        const workdays = getWorkdays();
+        const rocYear = state.year - 1911;
+        const titleText = `${rocYear}年${state.month}月份治療班`;
+
+        const f1People = getTherapyParticipants('performer', workdays);
+        const f2People = getTherapyParticipants('supervisor', workdays);
+
+        function formatHeaderLine(prefix, people) {
+          const items = people.map(p => {
+            const { baseName } = splitNameAndExt(p.name);
+            const ext = getEffectivePersonExt(p.name);
+            // Always preserve phone slot "(    )" when empty so phone numbers never disappear
+            return ext ? `${baseName}(${ext})` : `${baseName}(    )`;
+          });
+          return items.length > 0 ? `${prefix} ${items.join(' ')}` : `${prefix}`;
+        }
+
+        const f1Line = formatHeaderLine('F1', f1People);
+        const f2Line = formatHeaderLine('F2', f2People);
+
+        // Map performer ID -> clean baseName
+        const perfBaseById = {};
+        for (const p of state.rosters.performer) {
+          perfBaseById[p.id] = splitNameAndExt(p.name).baseName;
+        }
+
+        // Map supervisor ID -> single-char short name:
+        // unique surname -> first character; duplicate surname -> LAST character (keeps 1-char width, never wraps!)
+        const supBaseById = {};
+        const surnameCounts = new Map();
+        for (const s of f2People) {
+          const b = splitNameAndExt(s.name).baseName;
+          supBaseById[s.id] = b;
+          if (b.length > 0) {
+            const firstCh = b.slice(0, 1);
+            surnameCounts.set(firstCh, (surnameCounts.get(firstCh) || 0) + 1);
+          }
+        }
+        for (const s of state.rosters.supervisor) {
+          if (!supBaseById[s.id]) supBaseById[s.id] = splitNameAndExt(s.name).baseName;
+        }
+        const supShortById = {};
+        for (const [id, b] of Object.entries(supBaseById)) {
+          if (!b) {
+            supShortById[id] = '—';
+          } else if (/^[\u4E00-\u9FFF]/.test(b)) {
+            const firstCh = b.slice(0, 1);
+            supShortById[id] = (surnameCounts.get(firstCh) || 0) > 1 ? b.slice(-1) : firstCh;
+          } else {
+            supShortById[id] = b;
+          }
+        }
+
+        // Group workdays by Monday-based calendar week (matching Word template blank-line separators)
+        const firstDow = new Date(state.year, state.month - 1, 1).getDay();
+        const mondayOffset = (firstDow + 6) % 7;
+        const weekGroups = [];
+        let lastWeekIdx = -1;
+        for (const d of workdays) {
+          const wIdx = Math.floor((d.day - 1 + mondayOffset) / 7);
+          if (wIdx !== lastWeekIdx) {
+            weekGroups.push([]);
+            lastWeekIdx = wIdx;
+          }
+          const entry = (state.schedule && state.schedule[d.dateStr]) || {};
+          const pName = perfBaseById[entry.performerId] || '—';
+          const sShort = supShortById[entry.supervisorId] || '—';
+          const wNum = d.dow === 0 ? 7 : d.dow;
+          weekGroups[weekGroups.length - 1].push({
+            datePart: `${pad2(d.month)}/${pad2(d.day)}(W${wNum}) `,
+            namesPart: `${pName} /${sShort}`
+          });
+        }
+
+        // Split whole weeks across Left & Right columns minimizing max column height
+        function calcLines(groups) {
+          if (groups.length === 0) return 0;
+          return groups.reduce((sum, g) => sum + g.length, 0) + (groups.length - 1);
+        }
+        let splitIdx = Math.ceil(weekGroups.length / 2);
+        if (weekGroups.length >= 2) {
+          let bestMax = Infinity;
+          let bestDiff = Infinity;
+          for (let i = 1; i < weekGroups.length; i++) {
+            const leftL = calcLines(weekGroups.slice(0, i));
+            const rightL = calcLines(weekGroups.slice(i));
+            const curMax = Math.max(leftL, rightL);
+            const curDiff = Math.abs(leftL - rightL);
+            if (curMax < bestMax || (curMax === bestMax && curDiff < bestDiff)) {
+              bestMax = curMax;
+              bestDiff = curDiff;
+              splitIdx = i;
+            }
+          }
+        }
+
+        return {
+          rocYear,
+          titleText,
+          f1Line,
+          f2Line,
+          leftWeeks: weekGroups.slice(0, splitIdx),
+          rightWeeks: weekGroups.slice(splitIdx)
+        };
+      }
+
+      function buildTherapySheetInnerHTML() {
+        const model = buildTherapyDataModel();
+        function renderColumn(groups) {
+          return groups.map(group => {
+            return group.map(item =>
+              `<p class="therapy-sheet-line"><span class="therapy-sheet-date">${escapeHtml(item.datePart)}</span><span class="therapy-sheet-names">${escapeHtml(item.namesPart)}</span></p>`
+            ).join('');
+          }).join('<div class="therapy-sheet-blank"></div>');
+        }
+
+        return `
+          <div class="therapy-sheet">
+            <h1 class="therapy-sheet-title">${escapeHtml(model.titleText)}</h1>
+            <p class="therapy-sheet-roster">${escapeHtml(model.f1Line)}</p>
+            <p class="therapy-sheet-roster">${escapeHtml(model.f2Line)}</p>
+            <div class="therapy-sheet-roster-gap"></div>
+            <table class="therapy-sheet-table">
+              <tbody>
+                <tr>
+                  <td>${renderColumn(model.leftWeeks)}</td>
+                  <td>${renderColumn(model.rightWeeks)}</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        `;
+      }
+
+      // Minimal pure-JS Store ZIP builder (zero external dependencies) for valid OOXML .docx
+      const CRC32_TABLE = (() => {
+        const table = new Uint32Array(256);
+        for (let n = 0; n < 256; n++) {
+          let c = n;
+          for (let k = 0; k < 8; k++) {
+            c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
+          }
+          table[n] = c >>> 0;
+        }
+        return table;
+      })();
+
+      function crc32Bytes(bytes) {
+        let c = 0xFFFFFFFF;
+        for (let i = 0; i < bytes.length; i++) {
+          c = CRC32_TABLE[(c ^ bytes[i]) & 0xFF] ^ (c >>> 8);
+        }
+        return (c ^ 0xFFFFFFFF) >>> 0;
+      }
+
+      function createZipBytes(files) {
+        const encoder = new TextEncoder();
+        const now = new Date();
+        const dosTime = ((now.getHours() & 0x1F) << 11) | ((now.getMinutes() & 0x3F) << 5) | ((now.getSeconds() >> 1) & 0x1F);
+        const dosDate = (((Math.max(1980, now.getFullYear()) - 1980) & 0x7F) << 9) | (((now.getMonth() + 1) & 0x0F) << 5) | (now.getDate() & 0x1F);
+
+        const localParts = [];
+        const centralParts = [];
+        let offset = 0;
+
+        for (const f of files) {
+          const nameBytes = encoder.encode(f.name);
+          const dataBytes = typeof f.content === 'string' ? encoder.encode(f.content) : f.content;
+          const crc = crc32Bytes(dataBytes);
+
+          const local = new Uint8Array(30 + nameBytes.length);
+          const lv = new DataView(local.buffer);
+          lv.setUint32(0, 0x04034B50, true); // Local file header signature
+          lv.setUint16(4, 20, true);         // Version needed (2.0)
+          lv.setUint16(6, 0x0800, true);     // UTF-8 filename flag
+          lv.setUint16(8, 0, true);          // Compression method: 0 (store)
+          lv.setUint16(10, dosTime, true);
+          lv.setUint16(12, dosDate, true);
+          lv.setUint32(14, crc, true);
+          lv.setUint32(18, dataBytes.length, true);
+          lv.setUint32(22, dataBytes.length, true);
+          lv.setUint16(26, nameBytes.length, true);
+          lv.setUint16(28, 0, true);
+          local.set(nameBytes, 30);
+          localParts.push(local, dataBytes);
+
+          const central = new Uint8Array(46 + nameBytes.length);
+          const cv = new DataView(central.buffer);
+          cv.setUint32(0, 0x02014B50, true); // Central directory header signature
+          cv.setUint16(4, 20, true);
+          cv.setUint16(6, 20, true);
+          cv.setUint16(8, 0x0800, true);
+          cv.setUint16(10, 0, true);
+          cv.setUint16(12, dosTime, true);
+          cv.setUint16(14, dosDate, true);
+          cv.setUint32(16, crc, true);
+          cv.setUint32(20, dataBytes.length, true);
+          cv.setUint32(24, dataBytes.length, true);
+          cv.setUint16(28, nameBytes.length, true);
+          cv.setUint16(30, 0, true);
+          cv.setUint16(32, 0, true);
+          cv.setUint16(34, 0, true);
+          cv.setUint16(36, 0, true);
+          cv.setUint32(38, 0, true);
+          cv.setUint32(42, offset, true);
+          central.set(nameBytes, 46);
+          centralParts.push(central);
+
+          offset += local.length + dataBytes.length;
+        }
+
+        const centralSize = centralParts.reduce((s, p) => s + p.length, 0);
+        const eocd = new Uint8Array(22);
+        const ev = new DataView(eocd.buffer);
+        ev.setUint32(0, 0x06054B50, true);
+        ev.setUint16(4, 0, true);
+        ev.setUint16(6, 0, true);
+        ev.setUint16(8, files.length, true);
+        ev.setUint16(10, files.length, true);
+        ev.setUint32(12, centralSize, true);
+        ev.setUint32(16, offset, true);
+        ev.setUint16(20, 0, true);
+
+        const totalSize = offset + centralSize + eocd.length;
+        const result = new Uint8Array(totalSize);
+        let pos = 0;
+        for (const p of localParts) { result.set(p, pos); pos += p.length; }
+        for (const p of centralParts) { result.set(p, pos); pos += p.length; }
+        result.set(eocd, pos);
+        return result;
+      }
+
+      function buildTherapyDocumentXml() {
+        const model = buildTherapyDataModel();
+        const rFontsKai = '<w:rFonts w:ascii="DFKai-SB" w:cs="DFKai-SB" w:eastAsia="DFKai-SB" w:hAnsi="DFKai-SB"/>';
+        const rPrTitle = `<w:rPr>${rFontsKai}<w:b w:val="1"/><w:bCs w:val="1"/><w:sz w:val="44"/><w:szCs w:val="44"/><w:u w:val="single"/></w:rPr>`;
+        const rPrHeader = `<w:rPr>${rFontsKai}<w:b w:val="1"/><w:bCs w:val="1"/><w:sz w:val="50"/><w:szCs w:val="50"/></w:rPr>`;
+        const rPrDate = `<w:rPr>${rFontsKai}<w:b w:val="1"/><w:bCs w:val="1"/><w:sz w:val="48"/><w:szCs w:val="48"/></w:rPr>`;
+        const rPrNames = `<w:rPr>${rFontsKai}<w:b w:val="1"/><w:bCs w:val="1"/><w:sz w:val="50"/><w:szCs w:val="50"/></w:rPr>`;
+        const emptyPara = '<w:p><w:pPr><w:rPr/></w:pPr></w:p>';
+
+        function buildCellParagraphs(groups) {
+          const blocks = groups.map(group =>
+            group.map(item =>
+              `<w:p><w:pPr><w:rPr/></w:pPr>` +
+              `<w:r>${rPrDate}<w:t xml:space="preserve">${escapeXml(item.datePart)}</w:t></w:r>` +
+              `<w:r>${rPrNames}<w:t xml:space="preserve">${escapeXml(item.namesPart)}</w:t></w:r>` +
+              `</w:p>`
+            ).join('')
+          );
+          return (blocks.length > 0 ? blocks.join(emptyPara) : '') + emptyPara + emptyPara;
+        }
+
+        const tcBorders =
+          '<w:tcBorders>' +
+          '<w:top w:color="000000" w:space="0" w:sz="4" w:val="single"/>' +
+          '<w:left w:color="000000" w:space="0" w:sz="4" w:val="single"/>' +
+          '<w:bottom w:color="000000" w:space="0" w:sz="4" w:val="single"/>' +
+          '<w:right w:color="000000" w:space="0" w:sz="4" w:val="single"/>' +
+          '</w:tcBorders>';
+
+        return (
+          '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+          '<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">' +
+          '<w:body>' +
+          `<w:p><w:pPr><w:jc w:val="center"/>${rPrTitle}</w:pPr><w:r>${rPrTitle}<w:t xml:space="preserve">${escapeXml(model.titleText)}</w:t></w:r></w:p>` +
+          `<w:p><w:pPr><w:jc w:val="both"/>${rPrHeader}</w:pPr></w:p>` +
+          `<w:p><w:pPr><w:jc w:val="both"/>${rPrHeader}</w:pPr><w:r>${rPrHeader}<w:t xml:space="preserve">${escapeXml(model.f1Line)}</w:t></w:r></w:p>` +
+          `<w:p><w:pPr><w:jc w:val="both"/>${rPrHeader}</w:pPr><w:r>${rPrHeader}<w:t xml:space="preserve">${escapeXml(model.f2Line)}</w:t></w:r></w:p>` +
+          `<w:p><w:pPr><w:jc w:val="both"/>${rPrHeader}</w:pPr></w:p>` +
+          emptyPara +
+          '<w:tbl>' +
+          '<w:tblPr>' +
+          '<w:tblStyle w:val="Table1"/>' +
+          '<w:tblW w:w="10740" w:type="dxa"/>' +
+          '<w:jc w:val="left"/>' +
+          '<w:tblInd w:w="-108" w:type="dxa"/>' +
+          '<w:tblBorders>' +
+          '<w:top w:color="000000" w:space="0" w:sz="4" w:val="single"/>' +
+          '<w:left w:color="000000" w:space="0" w:sz="4" w:val="single"/>' +
+          '<w:bottom w:color="000000" w:space="0" w:sz="4" w:val="single"/>' +
+          '<w:right w:color="000000" w:space="0" w:sz="4" w:val="single"/>' +
+          '<w:insideH w:color="000000" w:space="0" w:sz="4" w:val="single"/>' +
+          '<w:insideV w:color="000000" w:space="0" w:sz="4" w:val="single"/>' +
+          '</w:tblBorders>' +
+          '<w:tblLayout w:type="fixed"/>' +
+          '<w:tblCellMar>' +
+          '<w:top w:w="0" w:type="dxa"/>' +
+          '<w:left w:w="108" w:type="dxa"/>' +
+          '<w:bottom w:w="0" w:type="dxa"/>' +
+          '<w:right w:w="108" w:type="dxa"/>' +
+          '</w:tblCellMar>' +
+          '</w:tblPr>' +
+          '<w:tblGrid><w:gridCol w:w="5261"/><w:gridCol w:w="5479"/></w:tblGrid>' +
+          '<w:tr>' +
+          `<w:tc><w:tcPr><w:tcW w:w="5261" w:type="dxa"/>${tcBorders}</w:tcPr>${buildCellParagraphs(model.leftWeeks)}</w:tc>` +
+          `<w:tc><w:tcPr><w:tcW w:w="5479" w:type="dxa"/>${tcBorders}</w:tcPr>${buildCellParagraphs(model.rightWeeks)}</w:tc>` +
+          '</w:tr>' +
+          '</w:tbl>' +
+          `<w:p><w:pPr>${rPrDate}</w:pPr></w:p>` +
+          '<w:sectPr>' +
+          '<w:pgSz w:w="11906" w:h="16838" w:orient="portrait"/>' +
+          '<w:pgMar w:top="720" w:right="720" w:bottom="720" w:left="720" w:header="851" w:footer="992"/>' +
+          '<w:pgNumType w:start="1"/>' +
+          '</w:sectPr>' +
+          '</w:body></w:document>'
+        );
+      }
+
+      function buildTherapyDocxBytes() {
+        const contentTypesXml =
+          '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+          '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">' +
+          '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>' +
+          '<Default Extension="xml" ContentType="application/xml"/>' +
+          '<Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/>' +
+          '<Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/>' +
+          '<Override PartName="/word/settings.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.settings+xml"/>' +
+          '<Override PartName="/word/fontTable.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.fontTable+xml"/>' +
+          '</Types>';
+
+        const rootRelsXml =
+          '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+          '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' +
+          '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/>' +
+          '</Relationships>';
+
+        const docRelsXml =
+          '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+          '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' +
+          '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>' +
+          '<Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/settings" Target="settings.xml"/>' +
+          '<Relationship Id="rId3" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/fontTable" Target="fontTable.xml"/>' +
+          '</Relationships>';
+
+        const stylesXml =
+          '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+          '<w:styles xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">' +
+          '<w:docDefaults>' +
+          '<w:rPrDefault><w:rPr><w:rFonts w:ascii="Calibri" w:cs="Calibri" w:eastAsia="Calibri" w:hAnsi="Calibri"/><w:sz w:val="24"/><w:szCs w:val="24"/></w:rPr></w:rPrDefault>' +
+          '<w:pPrDefault><w:pPr><w:widowControl w:val="0"/></w:pPr></w:pPrDefault>' +
+          '</w:docDefaults>' +
+          '<w:style w:type="paragraph" w:styleId="Normal" w:default="1"><w:name w:val="Normal"/></w:style>' +
+          '<w:style w:type="table" w:styleId="TableNormal" w:default="1"><w:name w:val="Table Normal"/><w:tblPr><w:tblCellMar><w:top w:w="100" w:type="dxa"/><w:left w:w="100" w:type="dxa"/><w:bottom w:w="100" w:type="dxa"/><w:right w:w="100" w:type="dxa"/></w:tblCellMar></w:tblPr></w:style>' +
+          '<w:style w:type="table" w:styleId="Table1"><w:name w:val="Table1"/><w:basedOn w:val="TableNormal"/><w:tblPr><w:tblCellMar><w:top w:w="0" w:type="dxa"/><w:left w:w="108" w:type="dxa"/><w:bottom w:w="0" w:type="dxa"/><w:right w:w="108" w:type="dxa"/></w:tblCellMar></w:tblPr></w:style>' +
+          '</w:styles>';
+
+        const settingsXml =
+          '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+          '<w:settings xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">' +
+          '<w:defaultTabStop w:val="720"/>' +
+          '<w:compat><w:compatSetting w:val="15" w:name="compatibilityMode" w:uri="http://schemas.openxmlformats.org/word"/></w:compat>' +
+          '</w:settings>';
+
+        const fontTableXml =
+          '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+          '<w:fonts xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">' +
+          '<w:font w:name="Calibri"><w:charset w:val="00"/><w:family w:val="swiss"/></w:font>' +
+          '<w:font w:name="DFKai-SB"><w:altName w:val="標楷體"/><w:charset w:val="88"/><w:family w:val="script"/></w:font>' +
+          '</w:fonts>';
+
+        return createZipBytes([
+          { name: '[Content_Types].xml', content: contentTypesXml },
+          { name: '_rels/.rels', content: rootRelsXml },
+          { name: 'word/_rels/document.xml.rels', content: docRelsXml },
+          { name: 'word/styles.xml', content: stylesXml },
+          { name: 'word/settings.xml', content: settingsXml },
+          { name: 'word/fontTable.xml', content: fontTableXml },
+          { name: 'word/document.xml', content: buildTherapyDocumentXml() }
+        ]);
+      }
+
+      function downloadTherapyDocx() {
+        if (!state.schedule) {
+          showToast('尚未產生本月排班表', 'error');
+          return;
+        }
+        const rocYear = state.year - 1911;
+        const fileName = `${rocYear}年${state.month}月份治療班.docx`;
+        const bytes = buildTherapyDocxBytes();
+        const blob = new Blob([bytes], {
+          type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
+        });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = fileName;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast(`已下載 ${fileName}`, 'success');
+      }
+
+      function renderTherapyExtInputs() {
+        const workdays = getWorkdays();
+        const f1People = getTherapyParticipants('performer', workdays);
+        const f2People = getTherapyParticipants('supervisor', workdays);
+
+        function buildRow(label, badgeCls, people) {
+          const inputs = people.map(p => {
+            const { baseName } = splitNameAndExt(p.name);
+            const curExt = getEffectivePersonExt(p.name);
+            return `
+              <label class="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2 py-1 text-xs">
+                <span class="font-semibold text-slate-800">${escapeHtml(baseName)}</span>
+                <input type="text" maxlength="16" data-therapy-ext-name="${escapeHtml(baseName)}" value="${escapeHtml(curExt)}"
+                  placeholder="電話/分機" aria-label="${escapeHtml(baseName)} 電話或分機"
+                  class="w-20 rounded border border-slate-200 bg-slate-50 px-1.5 py-0.5 text-center font-mono text-xs text-slate-800 focus:border-[#1d2945] focus:bg-white focus:outline-none" />
+              </label>
+            `;
+          }).join('');
+          return `
+            <div class="flex flex-wrap items-center gap-1.5">
+              <span class="inline-flex w-8 shrink-0 items-center justify-center rounded px-1.5 py-0.5 text-[11px] font-bold ${badgeCls}">${label}</span>
+              ${inputs || '<span class="text-xs text-slate-400">無人員</span>'}
+            </div>
+          `;
+        }
+
+        document.getElementById('therapy-ext-inputs').innerHTML =
+          buildRow('F1', 'bg-[#33658a] text-white', f1People) +
+          buildRow('F2', 'bg-[#758e4f] text-white', f2People);
+      }
+
+      function renderTherapyPreview() {
+        document.getElementById('therapy-preview-container').innerHTML = buildTherapySheetInnerHTML();
+      }
+
+      function openTherapyPrintModal() {
+        if (!state.schedule) {
+          showToast('尚未產生本月排班表', 'error');
+          return;
+        }
+        renderTherapyExtInputs();
+        renderTherapyPreview();
+        const modal = document.getElementById('therapy-print-modal');
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+        if (window.lucide) window.lucide.createIcons();
+      }
+
+      function closeTherapyPrintModal() {
+        const modal = document.getElementById('therapy-print-modal');
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
+
       function exportProjectBackup() {
         const monthPrefix = `${state.year}-${pad2(state.month)}-`;
         const monthOverrides = {};
@@ -4067,6 +4675,7 @@
           importedCalendars: state.importedCalendars || {},
           rosters: cloneRosters(state.rosters, monthPrefix),
           options: state.options,
+          personExtensions: sanitizePersonExtensions(state.personExtensions),
           scheduleMonthKey: state.schedule ? (state.scheduleMonthKey || getCurrentMonthKey()) : null,
           schedule: state.schedule || null
         };
@@ -4102,6 +4711,7 @@
           importedCalendars: state.importedCalendars || {},
           rosters: cloneRosters(state.rosters, monthPrefix),
           options: state.options,
+          personExtensions: sanitizePersonExtensions(state.personExtensions),
           scheduleMonthKey: state.schedule ? (state.scheduleMonthKey || getCurrentMonthKey()) : null,
           schedule: state.schedule || null,
           monthlyData: allMonthlyData
@@ -4156,6 +4766,7 @@
               importedCalendars: sanitizeImportedCalendars(data.importedCalendars),
               rosters: sanitized.rosters,
               options: sanitizeOptions(data.options),
+              personExtensions: sanitizePersonExtensions(data.personExtensions),
               schedule: sanitized.schedule,
               scheduleMonthKey: sanitized.schedule ? `${y}-${pad2(m)}` : null,
               monthlyData: isAllMonths ? sanitizeMonthlyData(data.monthlyData) : null
@@ -4278,6 +4889,7 @@
             state.dayOverrides = mergedOverrides;
             state.importedCalendars = { ...(state.importedCalendars || {}), ...parsed.importedCalendars };
             state.options = { ...state.options, ...parsed.options };
+            state.personExtensions = { ...(state.personExtensions || {}), ...(parsed.personExtensions || {}) };
 
             const activeSnap = state.monthlyData[activeKey];
             state.rosters = activeSnap
@@ -4313,6 +4925,7 @@
           state.importedCalendars = { ...(state.importedCalendars || {}), ...parsed.importedCalendars };
           state.rosters = cloneRosters(parsed.rosters, importedPrefix);
           state.options = { ...state.options, ...parsed.options };
+          state.personExtensions = { ...(state.personExtensions || {}), ...(parsed.personExtensions || {}) };
           state.schedule = parsed.schedule;
           state.scheduleMonthKey = parsed.scheduleMonthKey;
           state.activeTab = parsed.schedule ? 'result' : 'rosters';
@@ -5074,7 +5687,9 @@
         // Close open modals on Escape key
         document.addEventListener('keydown', e => {
           if (e.key !== 'Escape') return;
-          if (!document.getElementById('confirm-modal').classList.contains('hidden')) {
+          if (!document.getElementById('therapy-print-modal').classList.contains('hidden')) {
+            closeTherapyPrintModal();
+          } else if (!document.getElementById('confirm-modal').classList.contains('hidden')) {
             closeConfirmModal();
           } else if (modalTarget) {
             closeUnavailModal();
@@ -5235,6 +5850,26 @@
         document.getElementById('btn-download-csv').addEventListener('click', downloadCSV);
         document.getElementById('btn-download-png').addEventListener('click', downloadCalendarPNG);
         document.getElementById('btn-print').addEventListener('click', handlePrintSchedule);
+        document.getElementById('btn-print-therapy').addEventListener('click', openTherapyPrintModal);
+        document.getElementById('btn-therapy-download-docx').addEventListener('click', downloadTherapyDocx);
+        document.getElementById('btn-close-therapy-modal').addEventListener('click', closeTherapyPrintModal);
+        document.getElementById('therapy-print-modal').addEventListener('click', e => {
+          if (e.target.id === 'therapy-print-modal') closeTherapyPrintModal();
+        });
+        document.getElementById('therapy-ext-inputs').addEventListener('input', e => {
+          const inp = e.target.closest('[data-therapy-ext-name]');
+          if (!inp) return;
+          const baseName = inp.getAttribute('data-therapy-ext-name');
+          const cleanExt = inp.value
+            .replace(/[\u0000-\u001F\u007F\u200B-\u200F\u202A-\u202E\u2066-\u2069\uFEFF<>`()（）]/g, '')
+            .trim()
+            .slice(0, 16);
+          if (!state.personExtensions) state.personExtensions = {};
+          if (cleanExt) state.personExtensions[baseName] = cleanExt;
+          else delete state.personExtensions[baseName];
+          saveState(false);
+          renderTherapyPreview();
+        });
 
         // Export & Import Project Backup (Single-Month / All-Months JSON) or Schedule CSV
         const backupInput = document.getElementById('backup-file-input');
